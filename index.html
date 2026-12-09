@@ -1777,7 +1777,7 @@
         try {
           const res = await fetch(`${GAS_API_URL}?action=leaderboard&mode=${encodeURIComponent(mode)}`);
           const js = await res.json();
-          if (js && Array.isArray(js.records) && js.records.length) rows = js.records;
+          if (js && js.ok && Array.isArray(js.items)) rows = js.items; // 已連線：只顯示全班雲端資料（不混範例）
         } catch {}
       }
       rows.sort((a, b) => b.score_total - a.score_total);
@@ -1802,7 +1802,7 @@
         try {
           const res = await fetch(`${GAS_API_URL}?action=hall`);
           const js = await res.json();
-          if (js && Array.isArray(js.entries) && js.entries.length) items = js.entries;
+          if (js && js.ok && Array.isArray(js.items)) items = js.items; // 已連線：只顯示全班雲端資料（不混範例）
           if (js && js.random_light_note) cachedLightNotes.unshift({ note: js.random_light_note, by: '同修學員' });
         } catch {}
       }
@@ -1821,7 +1821,7 @@
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') || '<p class="muted">共鳴館還很安靜，走完一世後留一句話給自己，成為第一盞光吧！</p>';
       box.querySelectorAll('.btn-candle:not(:disabled)').forEach(btn => {
         btn.addEventListener('click', async (e) => {
           const eid = btn.dataset.eid;
