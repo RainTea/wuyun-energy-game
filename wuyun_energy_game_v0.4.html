@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>五運心理能量遊戲 v0.4｜能量學學員版</title>
+  <title>五運心理能量遊戲 v0.4.1｜能量學學員版</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -1502,7 +1502,8 @@
       // 金色微光時刻觸發（第 3、7 關或深度模式 12、17 關）
       const glimmerSpots = state.total <= 10 ? [3, 7] : [3, 7, 12, 17];
       if (glimmerSpots.includes(nextIdx) && state.glimmersSeen.length < 2 && (state.streak >= 2 || state.badStreak >= 2)) {
-        const g = DATA_EVENTS.glimmers[Math.floor(Math.random() * DATA_EVENTS.glimmers.length)];
+        const pool = DATA_EVENTS.glimmers.filter(x => !state.glimmersSeen.includes(x));
+        const g = pool[Math.floor(Math.random() * pool.length)];
         state.glimmersSeen.push(g);
         state.yin = clamp(state.yin + g.yin);
         state.c = clamp(state.c + g.c);
