@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>五運心理能量遊戲 v0.2｜冰山下的人生抉擇模擬器</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>五運心理能量遊戲 v0.3｜80 億分之一・冰山下的人生抉擇</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -183,6 +183,294 @@
       background: #10b981; color: #052e16; font-weight: 700; font-size: 13px;
       padding: 10px 18px; border-radius: 999px; z-index: 120;
     }
+  
+    /* =========================================================
+       MOBILE SINGLE-SCREEN & 8-BILLION REINCARNATION SPEC
+       ========================================================= */
+    button { touch-action: manipulation; }
+    body.no-scroll { overflow: hidden; }
+
+    /* 手機版專屬元素在桌機預設隱藏 */
+    .mobile-only { display: none !important; }
+    .drawer-header, .drawer-footer-actions, .fb-sheet-handle { display: none; }
+    .drawer-backdrop, .fb-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
+      -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+      z-index: 55; opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+    }
+    .drawer-backdrop.open, .fb-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    /* ---------- 1. 開局《80 億分之一》投胎抽卡介面 ---------- */
+    .intro-compact-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .intro-compact-head h1 { font-size: 20px; margin: 0; line-height: 1.25; }
+    .reinc-card {
+      background: linear-gradient(155deg, rgba(30,41,59,0.96), rgba(15,23,42,0.96));
+      border: 1px solid rgba(245,195,108,0.45);
+      border-radius: 18px; padding: 14px; margin-bottom: 12px;
+      position: relative; overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+    .reinc-card.rolling {
+      transform: scale(0.985);
+      border-color: rgba(167,139,250,0.85);
+    }
+    .reinc-top {
+      display: flex; align-items: center; gap: 11px; margin-bottom: 8px;
+    }
+    .reinc-flag {
+      width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+      background: rgba(15,23,42,0.85); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; line-height: 1;
+    }
+    .reinc-identity { flex: 1; min-width: 0; }
+    .reinc-name-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .reinc-name {
+      font-size: 16px; font-weight: 800; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .reinc-diff {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; flex-shrink: 0;
+      background: rgba(245,195,108,0.16); color: #fde68a; border: 1px solid rgba(245,195,108,0.45);
+    }
+    .reinc-diff.hard { background: rgba(248,113,113,0.16); color: #fca5a5; border-color: rgba(248,113,113,0.45); }
+    .reinc-diff.easy { background: rgba(52,211,153,0.16); color: #6ee7b7; border-color: rgba(52,211,153,0.45); }
+    .reinc-meta {
+      font-size: 11.5px; color: var(--muted); margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .reinc-tagline {
+      font-size: 12.5px; color: #cbd5e1; margin: 0 0 10px; line-height: 1.42;
+      padding: 7px 10px; border-radius: 10px;
+      background: rgba(15,23,42,0.65); border-left: 3px solid var(--gold);
+    }
+    .reinc-energy-row {
+      display: flex; gap: 6px; margin-bottom: 10px;
+    }
+    .reinc-e-chip {
+      flex: 1; text-align: center; padding: 5px 6px; border-radius: 10px;
+      background: rgba(15,23,42,0.8); border: 1px solid var(--border);
+      font-size: 11.5px; font-weight: 700;
+    }
+    .reinc-bars {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-bottom: 12px;
+    }
+    .reinc-bar-item { display: flex; align-items: center; gap: 6px; font-size: 11.5px; }
+    .reinc-bar-item:last-child { grid-column: 1 / -1; }
+    .reinc-bar-label { width: 30px; color: #cbd5e1; font-weight: 600; flex-shrink: 0; }
+    .reinc-bar-track {
+      flex: 1; height: 7px; border-radius: 999px; background: rgba(148,163,184,0.16); overflow: hidden;
+    }
+    .reinc-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .reinc-bar-val { width: 24px; text-align: right; font-weight: 700; font-size: 11.5px; }
+    .reinc-actions { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
+    .btn-reroll {
+      padding: 10px 12px; border-radius: 12px; cursor: pointer;
+      background: linear-gradient(135deg, rgba(245,195,108,0.22), rgba(167,139,250,0.22));
+      border: 1px solid rgba(245,195,108,0.55); color: #fef3c7;
+      font-size: 13px; font-weight: 700;
+    }
+    .btn-pick {
+      padding: 10px 12px; border-radius: 12px; cursor: pointer;
+      background: rgba(30,41,59,0.9); border: 1px solid var(--border); color: #e2e8f0;
+      font-size: 13px; font-weight: 600;
+    }
+    .btn-reroll:active, .btn-pick:active { transform: scale(0.98); }
+
+    .start-mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mode-btn-compact {
+      width: 100%; text-align: center; cursor: pointer; border-radius: 14px; padding: 12px 10px;
+      border: 1px solid rgba(167,139,250,0.5);
+      background: linear-gradient(135deg, rgba(99,102,241,0.28), rgba(30,41,59,0.95));
+      color: #fff;
+    }
+    .mode-btn-compact.gold {
+      border-color: rgba(245,195,108,0.6);
+      background: linear-gradient(135deg, rgba(245,195,108,0.22), rgba(30,41,59,0.95));
+    }
+    .mode-btn-compact:active { transform: scale(0.98); }
+    .mode-btn-compact .mode-title { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+    .mode-btn-compact .mode-desc { font-size: 11px; color: #cbd5e1; }
+
+    /* 自選 8 身份 Modal 列表 */
+    .profile-modal {
+      width: 100%; max-width: 440px; max-height: 82dvh;
+      background: #0f172a; border: 1px solid rgba(148,163,184,0.3);
+      border-radius: 20px; padding: 14px; display: flex; flex-direction: column;
+    }
+    .profile-list {
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px;
+    }
+    .profile-opt {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+      background: rgba(30,41,59,0.85); border: 1px solid var(--border); color: #f8fafc;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .profile-opt.selected {
+      border-color: var(--gold); background: rgba(245,195,108,0.12);
+    }
+
+    /* ---------- 2. 緊湊橫向選項按鈕（桌機與手機皆適用） ---------- */
+    .opt-btn-compact {
+      display: flex !important; align-items: flex-start; gap: 9px;
+      padding: 10px 12px; margin-bottom: 8px;
+    }
+    .opt-num-badge {
+      min-width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0; margin-top: 1px;
+      background: rgba(148,163,184,0.18); color: #cbd5e1;
+      font-size: 11px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .opt-body { flex: 1; min-width: 0; }
+    .opt-meta-inline {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 2px;
+    }
+    .opt-meta-inline:empty { display: none; }
+
+    /* ---------- 3. 手機版單屏優化（< 820px） ---------- */
+    @media (max-width: 819px) {
+      .mobile-only { display: flex !important; }
+      .wrap { padding: 10px 12px calc(16px + env(safe-area-inset-bottom)); }
+
+      /* 遊戲進行中隱藏頂部大 header，改由 Sticky HUD 接管 */
+      body.is-playing .topbar { display: none; }
+      body.is-playing .wrap { padding-top: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+
+      /* Sticky 單行能量列 */
+      .mobile-hud {
+        position: sticky; top: 0; z-index: 40;
+        margin: 0 -12px 8px;
+        padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
+        background: rgba(11, 17, 32, 0.9);
+        -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+        align-items: center; justify-content: space-between; gap: 6px;
+      }
+      .hud-left {
+        display: flex; align-items: center; gap: 5px; min-width: 0; flex-shrink: 1;
+      }
+      .hud-id {
+        font-size: 12px; font-weight: 700; color: #f8fafc;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92px;
+      }
+      .hud-stage {
+        font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+        background: rgba(245,195,108,0.18); color: #fde68a; border: 1px solid rgba(245,195,108,0.4);
+        flex-shrink: 0;
+      }
+      .hud-meters {
+        display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+        background: rgba(15,23,42,0.85); border: 1px solid var(--border);
+        border-radius: 999px; padding: 3px 7px; font-size: 11px; font-weight: 700;
+      }
+      .hud-m-yang { color: var(--yang); }
+      .hud-m-yin { color: var(--yin); }
+      .hud-m-c { color: var(--c); transition: color 0.2s; }
+      .hud-m-c.d-ready { color: var(--gold); text-shadow: 0 0 8px rgba(245,195,108,0.5); }
+
+      .hud-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+      .hud-btn {
+        height: 30px; padding: 0 8px; border-radius: 9px; cursor: pointer;
+        background: rgba(30,41,59,0.95); border: 1px solid var(--border);
+        color: #e2e8f0; font-size: 11.5px; font-weight: 700;
+        display: inline-flex; align-items: center; gap: 3px; position: relative;
+      }
+      .hud-btn.breathe {
+        background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45); color: #bae6fd;
+      }
+      .hud-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+      .hud-dot {
+        position: absolute; top: -3px; right: -3px; width: 8px; height: 8px;
+        border-radius: 50%; background: var(--red); border: 1.5px solid #0b1120;
+      }
+
+      /* 壞種子債務在手機版改為單行精簡點擊條 */
+      .debuff-box {
+        padding: 5px 10px; margin-bottom: 7px; border-radius: 10px;
+        font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        cursor: pointer;
+      }
+
+      /* 題目主卡：為單屏作答壓縮留白 */
+      .stage-card {
+        padding: 12px 12px 8px; margin-bottom: 0; border-radius: 16px;
+      }
+      .stage-card .stage-meta-row { margin-bottom: 6px !important; }
+      .stage-card #stage-progress { display: none; } /* 已顯示在頂部 HUD */
+      .stage-card #event-title { font-size: 16.5px; margin: 0 0 5px; line-height: 1.28; }
+      .stage-card #event-desc {
+        font-size: 12.5px !important; line-height: 1.44; margin: 0 0 10px !important;
+      }
+      .opt-btn-compact { padding: 8px 10px; margin-bottom: 7px; border-radius: 12px; }
+      .opt-btn-compact .opt-text { font-size: 12.8px; line-height: 1.38; }
+
+      /* 常駐右側儀表板 → 轉換為滑出式狀態 Drawer（共用原 DOM ID） */
+      .game-side-col {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 65;
+        max-height: 84dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+        background: #0f172a;
+        border-top: 1px solid rgba(167,139,250,0.45);
+        border-radius: 22px 22px 0 0;
+        padding: 12px 14px calc(16px + env(safe-area-inset-bottom));
+        transform: translateY(105%);
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.65);
+      }
+      .game-side-col.drawer-open { transform: translateY(0); }
+      .game-side-col .card {
+        padding: 12px; margin-bottom: 10px; border-radius: 14px;
+        background: rgba(17, 24, 39, 0.9);
+      }
+      .game-side-col .radar-wrap { min-height: 185px; }
+      .game-side-col .radar-wrap svg { width: 185px; height: 185px; }
+      .drawer-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border);
+      }
+      .drawer-footer-actions {
+        display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; margin-top: 4px;
+      }
+
+      /* 作答回饋 → 就地浮出 Bottom Sheet（沿用 #feedback-box） */
+      #feedback-box.fb-box {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+        margin: 0; border-radius: 22px 22px 0 0;
+        padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+        background: rgba(15, 23, 42, 0.98);
+        border: none; border-top: 1px solid rgba(167,139,250,0.6);
+        box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.7);
+        animation: fbSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .fb-sheet-handle {
+        display: block; width: 38px; height: 4px; border-radius: 999px;
+        background: rgba(148,163,184,0.35); margin: 0 auto 10px;
+      }
+      #feedback-box #fb-text { font-size: 13px; line-height: 1.48; margin: 6px 0 8px; }
+      #feedback-box #fb-deltas { margin-bottom: 10px !important; gap: 5px; }
+      #feedback-box #btn-next { padding: 13px 16px; font-size: 15px; border-radius: 14px; }
+    }
+
+    /* 超小屏 iPhone SE (height <= 700px) 再微壓 10% 確保零捲動 */
+    @media (max-width: 819px) and (max-height: 700px) {
+      .stage-card { padding: 10px 10px 6px; }
+      .stage-card #event-title { font-size: 15.5px; margin-bottom: 4px; }
+      .stage-card #event-desc { font-size: 12px !important; line-height: 1.38; margin-bottom: 8px !important; }
+      .opt-btn-compact { padding: 7px 9px; margin-bottom: 6px; }
+      .opt-btn-compact .opt-text { font-size: 12.2px; line-height: 1.32; }
+      .reinc-card { padding: 11px; margin-bottom: 9px; }
+      .reinc-tagline { font-size: 11.8px; margin-bottom: 8px; padding: 6px 8px; }
+    }
+
+    @keyframes fbSlideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
   </style>
 </head>
 <body>
@@ -191,7 +479,7 @@
       <div class="brand">
         <div class="logo">五</div>
         <div>
-          <div class="brand-title">五運心理能量遊戲 v0.2</div>
+          <div class="brand-title">五運心理能量遊戲 v0.3</div>
           <div class="brand-sub">冰山下的人生抉擇模擬器</div>
         </div>
       </div>
@@ -201,50 +489,86 @@
       </div>
     </header>
 
-    <!-- INTRO VIEW -->
+    <!-- INTRO VIEW（80 億分之一投胎抽卡精簡版） -->
     <section id="view-intro">
-      <div class="card">
-        <span class="hero-badge">v0.2 20 題全境擴充版・離線可玩</span>
-        <h1>每一次壓力來敲門，<br/>你會用哪一層意識回應？</h1>
-        <p class="muted" style="margin-bottom:14px;">
-          在身體、家庭、感情、事業、財務五運的交錯考驗中，觀察「陽能量、陰能量、C 圈覺察」如何彼此連動。
-          C 圈達 70 解鎖金色 D 層轉頻，連續覺察觸發「高頻共振」；若長期逃避或壓抑，壞種子則會生出利息反撲。
-        </p>
-        <div class="grid-2" style="margin-bottom:14px;">
-          <button id="btn-start-10" type="button" class="mode-btn">
-            <div class="mode-title">⚡ 標準 10 關試煉（約 4 分鐘）</div>
-            <div class="mode-desc">從 20 題庫依五運平衡抽取兩輪，第 5 關後進入「痛的參解六步驟」觀心暫停點。</div>
-          </button>
-          <button id="btn-start-20" type="button" class="mode-btn gold">
-            <div class="mode-title">🌌 深度 20 關全境模式（約 8 分鐘）</div>
-            <div class="mode-desc">完整歷練 E01–E20 全數 20 題情境，第 5、10、15 關皆觸發深度觀心儀式。</div>
-          </button>
+      <div class="card" style="padding:14px;">
+        <div class="intro-compact-head">
+          <div>
+            <span class="hero-badge" style="margin-bottom:4px;">🌍 80 億分之一・投胎試煉</span>
+            <h1>帶著不平衡的初始五運，走進這一生</h1>
+          </div>
         </div>
-        <div class="grid-3">
-          <div class="stat-box" style="text-align:left;">
-            <div style="font-size:12px;font-weight:700;color:#fde68a;">✨ D 層轉頻＋高頻共振</div>
-            <div class="muted" style="font-size:11px;margin-top:3px;">C 圈 ≥ 70 解鎖金色轉頻；連選 C/D 達 2 次起每關 C+2 並消債。</div>
+
+        <!-- 隨機投胎身份抽卡區 -->
+        <div id="reinc-card" class="reinc-card">
+          <div class="reinc-top">
+            <div id="reinc-flag" class="reinc-flag">🇹🇼</div>
+            <div class="reinc-identity">
+              <div class="reinc-name-row">
+                <div id="reinc-name" class="reinc-name">載入身份中…</div>
+                <span id="reinc-diff" class="reinc-diff">難度 ★★☆</span>
+              </div>
+              <div id="reinc-meta" class="reinc-meta">台灣・儒道佛混合・高壓績效文化</div>
+            </div>
           </div>
-          <div class="stat-box" style="text-align:left;">
-            <div style="font-size:12px;font-weight:700;color:#fca5a5;">⚠️ 壞種子生利息反撲</div>
-            <div class="muted" style="font-size:11px;margin-top:3px;">同類連選逃避／壓抑達 2 次觸發冷戰債、耗竭債或漏電債。</div>
+
+          <p id="reinc-tagline" class="reinc-tagline"></p>
+
+          <!-- 初始陽/陰/C圈 -->
+          <div id="reinc-energy-row" class="reinc-energy-row"></div>
+
+          <!-- 不平衡初始五運條 -->
+          <div id="reinc-bars" class="reinc-bars"></div>
+
+          <div class="reinc-actions">
+            <button id="btn-reroll" type="button" class="btn-reroll">🎲 80 億分之一・重新投胎</button>
+            <button id="btn-pick-profile" type="button" class="btn-pick">👥 自選 8 身份</button>
           </div>
-          <div class="stat-box" style="text-align:left;">
-            <div style="font-size:12px;font-weight:700;color:#7dd3fc;">🫁 深呼吸＋六步驟儀式</div>
-            <div class="muted" style="font-size:11px;margin-top:3px;">每局 3 次停步深呼吸（C+10）與關卡間六步驟觀心，助你穩住頻率。</div>
-          </div>
+        </div>
+
+        <!-- 並排雙模式開始鍵（單屏直達） -->
+        <div class="start-mode-grid">
+          <button id="btn-start-10" type="button" class="mode-btn-compact">
+            <div class="mode-title">⚡ 10 關試煉</div>
+            <div class="mode-desc">約 4 分鐘・含觀心儀式</div>
+          </button>
+          <button id="btn-start-20" type="button" class="mode-btn-compact gold">
+            <div class="mode-title">🌌 20 關全境</div>
+            <div class="mode-desc">約 8 分鐘・E01–E20 全體驗</div>
+          </button>
         </div>
       </div>
-      <div class="disclaimer">本遊戲為自我覺察與日常情境決策模擬體驗，非醫療診斷、心理治療、命理改運或財務投資建議。</div>
+      <div class="disclaimer">C 圈 ≥ 70 解鎖金色轉頻・每局 3 次呼吸救援｜本遊戲為自我覺察模擬，非醫療或命理建議。</div>
     </section>
 
     <!-- GAME VIEW -->
     <section id="view-game" class="hidden">
-      <div id="debuff-banner" class="debuff-box hidden"></div>
+      <!-- 手機版 Sticky 單行能量列 -->
+      <div id="mobile-hud" class="mobile-hud mobile-only">
+        <div class="hud-left">
+          <span id="hud-id" class="hud-id">🇹🇼 身份</span>
+          <span id="hud-stage" class="hud-stage">1/10</span>
+        </div>
+        <div class="hud-meters" aria-label="即時能量">
+          <span class="hud-m-yang">☀️<span id="hud-yang">50</span></span>
+          <span class="hud-m-yin">🌊<span id="hud-yin">50</span></span>
+          <span id="hud-c-wrap" class="hud-m-c">🔮<span id="hud-c">50</span></span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-hud-breathe" type="button" class="hud-btn breathe" aria-label="深呼吸救援">🫁<span id="hud-breathe-left">3</span></button>
+          <button id="btn-hud-status" type="button" class="hud-btn" aria-label="展開五運狀態">
+            📊
+            <span id="hud-debuff-dot" class="hud-dot hidden"></span>
+          </button>
+        </div>
+      </div>
+
+      <div id="debuff-banner" class="debuff-box hidden" title="點擊查看債務細節"></div>
+
       <div class="grid-main">
         <div>
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <div class="card stage-card">
+            <div class="stage-meta-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                 <span id="stage-progress" class="pill gold">第 1 / 10 關</span>
                 <span id="stage-fortune" class="pill">身體運</span>
@@ -255,19 +579,32 @@
             <p id="event-desc" class="muted" style="color:#cbd5e1;font-size:14px;margin-bottom:14px;"></p>
             <div id="options-container"></div>
 
+            <!-- 回饋區：桌機版 inline，手機版自動成為底部浮出 Bottom Sheet -->
+            <div id="fb-backdrop" class="fb-backdrop"></div>
             <div id="feedback-box" class="fb-box hidden">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+              <div class="fb-sheet-handle"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
                 <span id="fb-stage" class="pill gold"></span>
-                <span id="fb-emo" class="muted" style="font-size:12px;"></span>
+                <span id="fb-emo" class="muted" style="font-size:11.5px;"></span>
               </div>
-              <p id="fb-text" style="font-size:13px;color:#e2e8f0;margin:6px 0 10px;"></p>
-              <div id="fb-deltas" class="pill-row" style="margin-bottom:12px;"></div>
+              <div id="fb-deltas" class="pill-row" style="margin:6px 0 8px;"></div>
+              <p id="fb-text" style="font-size:13px;color:#e2e8f0;margin:4px 0 12px;"></p>
               <button id="btn-next" type="button" class="btn-primary">進入下一關 →</button>
             </div>
           </div>
         </div>
 
-        <div>
+        <!-- 桌機右側常駐欄 / 手機滑出式狀態 Drawer（完全共用既有 DOM ID） -->
+        <div id="drawer-backdrop" class="drawer-backdrop"></div>
+        <aside id="status-drawer" class="game-side-col" aria-label="能量與五運狀態">
+          <div class="drawer-header">
+            <div>
+              <strong id="drawer-profile-title" style="font-size:14px;color:#fff;">📊 即時能量與五運狀態</strong>
+              <div id="drawer-debuff-summary" class="muted" style="font-size:11px;margin-top:2px;">目前無壞種子債務 ✨</div>
+            </div>
+            <button id="btn-drawer-close" type="button" class="btn-sm">✕ 回到題目</button>
+          </div>
+
           <div class="card">
             <h3>即時能量儀表板</h3>
             <div class="meter-row">
@@ -293,7 +630,13 @@
             <div id="live-radar" class="radar-wrap"></div>
             <div id="fortune-pills" class="pill-row"></div>
           </div>
-        </div>
+
+          <div class="drawer-footer-actions">
+            <button id="btn-drawer-sound" type="button" class="btn-sm">🔊 音效開</button>
+            <button id="btn-drawer-restart" type="button" class="btn-sm">↺ 重新投胎</button>
+            <button id="btn-drawer-back" type="button" class="btn-primary" style="padding:8px 10px;font-size:12.5px;">回到題目</button>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -357,6 +700,20 @@
     </div>
   </div>
 
+<!-- PROFILE PICKER MODAL（自選 8 種身份） -->
+  <div id="modal-profiles" class="modal-bg hidden">
+    <div class="profile-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <h3 style="margin:0;color:#fde68a;">🌍 自選投胎身份（8 種世界底盤）</h3>
+          <div class="muted" style="font-size:11px;">不同出生起點與不平衡初始五運</div>
+        </div>
+        <button id="btn-close-profiles" type="button" class="btn-sm">✕</button>
+      </div>
+      <div id="profile-list" class="profile-list"></div>
+    </div>
+  </div>
+
   <div id="copy-toast" class="toast hidden">✅ 已複製復盤卡文字</div>
 
   <script>
@@ -396,6 +753,723 @@
         toggle: () => { enabled = !enabled; return enabled; }
       };
     })();
+
+// 五運心理能量遊戲｜《80 億分之一》多元出生身份與跨國專屬考驗資料模組
+// 純資料模組：可直接使用於瀏覽器 <script> 或 Node.js require()
+
+const ORIGINS = [
+  {
+    id: 'O01',
+    flag: '🇮🇳',
+    country: '印度・比哈爾邦鄉村',
+    name: '種姓底層村落長女',
+    culture: '印度教業報宿命與種姓階序，長女承擔家務與嫁妝重壓',
+    difficulty: '極難翻身',
+    intro:
+      '你出生在乾旱與季風輪替的村落邊緣，天未亮就得提水生火，名字在村裡長老口中從不重要。母親總說「這輩子安分守己，下輩子才有好報」，但你藏在枕下的舊英文課本已翻到捲邊。',
+    init: {
+      yang: 34,
+      yin: 58,
+      c: 22,
+      career: 18,
+      wealth: 16,
+      love: 32,
+      family: 48,
+      body: 64,
+    },
+    weakHint: '生來資源極度匱乏，如何在宿命階序中為自己劈出第一道事業與財務縫隙。',
+  },
+  {
+    id: 'O02',
+    flag: '🇹🇼',
+    country: '台灣・雙北都會區',
+    name: '都會雙薪中產青年',
+    culture: '儒道人情世故與孝道面子，隱性比較與房貸焦慮並存',
+    difficulty: '表面安穩',
+    intro:
+      '你從小照著補習班與升學榜單長大，進了體面的大公司，卻每晚在捷運玻璃上看見自己疲憊的倒影。家族群組裡總在比較誰買了房、誰生了孫，你手上的薪水剛好夠活，卻怎麼也不敢停。',
+    init: {
+      yang: 46,
+      yin: 52,
+      c: 30,
+      career: 52,
+      wealth: 44,
+      love: 42,
+      family: 38,
+      body: 46,
+    },
+    weakHint: '看似樣樣及格卻處處受制於長輩期待，個人界線與人生主導權是最隱蔽的暗傷。',
+  },
+  {
+    id: 'O03',
+    flag: '🇸🇪',
+    country: '瑞典・斯德哥爾摩',
+    name: '北歐高福利獨居設計師',
+    culture: '新教個人主義與高度邊界感，物質無虞卻伴隨極夜孤寂',
+    difficulty: '資源錯置',
+    intro:
+      '你在下午三點就天黑的冬日裡點起蠟燭，窗外雪景安靜得像一張設計明信片。醫療、工時與存款都無懈可擊，可手機裡除了外送通知與工作排程，已整整三週沒有人問你過得好不好。',
+    init: {
+      yang: 42,
+      yin: 62,
+      c: 36,
+      career: 64,
+      wealth: 70,
+      love: 26,
+      family: 30,
+      body: 66,
+    },
+    weakHint: '財富與體運底子厚實，但感情與家庭連結極度稀疏，容易落入體面的自我封閉。',
+  },
+  {
+    id: 'O04',
+    flag: '🇺🇸',
+    country: '美國・加州矽谷',
+    name: '高壓 H-1B 移民工程師',
+    culture: '矽谷績效至上與簽證倒數文化，隨時面臨裁員與身分歸零',
+    difficulty: '高壓挑戰',
+    intro:
+      '你的年薪與股票讓遠方親友羨慕不已，但只有你自己知道，工作簽證像一條綁在頸上的倒數計時器。一旦績效落入後段或公司重組，六十天內找不到下家，就得把十年的青春裝箱打包。',
+    init: {
+      yang: 72,
+      yin: 28,
+      c: 26,
+      career: 74,
+      wealth: 76,
+      love: 28,
+      family: 34,
+      body: 24,
+    },
+    weakHint: '事業與收入站在高點，但身體與感情嚴重透支，陽氣過亢隨時可能過載崩盤。',
+  },
+  {
+    id: 'O05',
+    flag: '🇲🇾',
+    country: '馬來西亞・檳城',
+    name: '南洋華人商幫第三代',
+    culture: '宗親商幫與傳統祭祀禮教，家族資產豐厚卻暗藏派系角力',
+    difficulty: '資源錯置',
+    intro:
+      '祖父那輩下南洋打下的貿易與地產江山，讓你一出生就站在多數人仰望的門檻裡。可每年宗祠祭祖與股東晚宴上，叔伯們笑裡藏刀的試探，提醒你這份家業從來不是白拿的禮物。',
+    init: {
+      yang: 54,
+      yin: 48,
+      c: 28,
+      career: 60,
+      wealth: 72,
+      love: 36,
+      family: 26,
+      body: 54,
+    },
+    weakHint: '手握家族資本與人脈，但家運暗流洶湧，感情與獨立志業常淪為權力籌碼。',
+  },
+  {
+    id: 'O06',
+    flag: '🇯🇵',
+    country: '日本・東京首都圈',
+    name: '東京過勞社畜世家',
+    culture: '神道集體和諧與「不添麻煩」美學，壓抑情緒換取組織歸屬',
+    difficulty: '高壓挑戰',
+    intro:
+      '父親在同家商社做到退休那年累倒住院，母親卻仍叮囑你「絕對不要給前輩添麻煩」。每晚搭上終電回家時，你熟練地把所有委屈收進公事包，連自己真正想要什麼都快想不起來。',
+    init: {
+      yang: 38,
+      yin: 66,
+      c: 28,
+      career: 58,
+      wealth: 54,
+      love: 30,
+      family: 40,
+      body: 26,
+    },
+    weakHint: '讀空氣與忍耐已成反射動作，體運與感情長期陰鬱枯竭，最怕在沉默中燃盡。',
+  },
+  {
+    id: 'O07',
+    flag: '🇱🇧',
+    country: '黎巴嫩・邊境山城',
+    name: '動盪邊境流離青年',
+    culture: '多教派共存與家族互助信念，在停電與危機裡守望求生',
+    difficulty: '極難翻身',
+    intro:
+      '你習慣在發電機轟鳴與網路斷訊之間切換日常，銀行裡的積蓄早已在動盪裡縮水成廢紙。外面的世界隨時可能響起警報，但屋裡永遠為親戚與鄰居留著一壺熱茶與一塊餅。',
+    init: {
+      yang: 62,
+      yin: 42,
+      c: 32,
+      career: 22,
+      wealth: 18,
+      love: 48,
+      family: 68,
+      body: 58,
+    },
+    weakHint: '家族羈絆與生命韌性是最大靠山，但外部秩序動盪，事業與財務幾近白手起家。',
+  },
+  {
+    id: 'O08',
+    flag: '🇦🇷',
+    country: '阿根廷・布宜諾斯艾利斯',
+    name: '高通膨樂天街頭音樂人',
+    culture: '天主教熱情享樂與當下主義，面對劇烈貶值仍把歌聲與擁抱放第一',
+    difficulty: '資源錯置',
+    intro:
+      '你背著吉他穿梭在老城區石板路，午夜的探戈酒館與朋友的烤肉聚會永遠少不了你的聲音。物價每個禮拜都在跳漲，大家笑著說「今天不花掉明天就變少」，只有月底繳房租時才忽然安靜。',
+    init: {
+      yang: 66,
+      yin: 36,
+      c: 34,
+      career: 34,
+      wealth: 18,
+      love: 74,
+      family: 60,
+      body: 68,
+    },
+    weakHint: '感情、體運與生命熱情滿溢，但財務與長期事業極度脆弱，一場通膨就足以歸零。',
+  },
+];
+
+const WORLD_EVENTS = [
+  {
+    id: 'W01',
+    originIds: ['O01'],
+    fortune: '事業',
+    title: '夜校名額與家裡少了一雙手',
+    desc: '鄰鎮非營利組織開辦免費會計與電腦夜校，學完有機會到邦首府找文書工作。但農忙將至，父親剛扭傷腰，母親算著若你每晚外出，家裡不但少人照料弟妹，村口還會傳出你不安分的閒話。',
+    options: [
+      {
+        code: 'A',
+        stage: '不受／順命避險',
+        text: '先婉拒這次名額，專心幫家裡度過農忙與父親休養，等明年家務穩定些再看看有沒有機會。',
+        cReq: 0,
+        emo: '把夢想往後放，心裡悶著卻至少沒惹來村裡白眼',
+        d: { yang: -4, yin: 5, c: -2, career: -7, wealth: -2, love: 0, family: 6, body: -2 },
+        insight: '以「等以後」換取眼前平靜，往往讓門檻在等待裡悄悄關上。',
+      },
+      {
+        code: 'B',
+        stage: '受苦／硬闖對抗',
+        text: '不顧母親反對直接報到，白天照樣把農活家務全扛下來，半夜步行來回兩小時硬撐上課。',
+        cReq: 0,
+        emo: '憋著一口氣要證明自己，全身痠痛也不肯低頭',
+        d: { yang: 8, yin: -6, c: 4, career: 9, wealth: 3, love: -2, family: -6, body: -9 },
+        insight: '用透支身體與親情硬撞階級高牆，雖然破局卻極易半途耗竭。',
+      },
+      {
+        code: 'C',
+        stage: '覺察／協商節奏',
+        text: '主動找夜校老師說明家中狀況，改以每週三天到課搭配紙本自學，並請妹妹分擔部分晚間雜務。',
+        cReq: 35,
+        emo: '不再把「全有或全無」當成唯一選項，心裡踏實許多',
+        d: { yang: 4, yin: 4, c: 8, career: 7, wealth: 4, love: 2, family: 3, body: 1 },
+        insight: '看清現實限制後主動設計折衷路徑，是翻身者最珍貴的彈性。',
+      },
+      {
+        code: 'D',
+        stage: '轉化／共創破局',
+        text: '把夜校學的記帳法先用來幫父親算清農藥與收成帳目，讓家人親眼看見識字算帳能替家裡多留錢。',
+        cReq: 70,
+        emo: '用實際成果取代口舌爭辯，連父親看你的眼神都變了',
+        d: { yang: 6, yin: 6, c: 12, career: 11, wealth: 8, love: 3, family: 8, body: 3 },
+        insight: '最高明的反抗不是與原生文化為敵，而是讓新能力成為全家看得見的生路。',
+      },
+    ],
+  },
+  {
+    id: 'W02',
+    originIds: ['O01'],
+    fortune: '家庭',
+    title: '說媒登門與借來的嫁妝清單',
+    desc: '媒人帶著鄰村磚窯場管事的兒子來提親，對方願意少收一半嫁妝，條件是婚後馬上搬去侍奉公婆、不得外出工作。親戚都說這已是底層女孩難得的好歸宿，錯過了明年嫁妝行情只會更高。',
+    options: [
+      {
+        code: 'A',
+        stage: '不受／隨波安命',
+        text: '點頭答應這門親事，至少能替父母省下一筆沉重債務，以後在婆家小心度日也算有個依靠。',
+        cReq: 0,
+        emo: '說服自己這就是最穩妥的路，夜裡卻久久睡不著',
+        d: { yang: -6, yin: 6, c: -3, career: -8, wealth: 2, love: -4, family: 6, body: -2 },
+        insight: '把人生交付給別人的寬容，往往在婚後才發現代價遠高於嫁妝。',
+      },
+      {
+        code: 'B',
+        stage: '受苦／決裂出走',
+        text: '當場在親戚面前撕破臉拒婚，收拾幾件衣服連夜搭火車投靠城裡同鄉，誓言不再靠家裡。',
+        cReq: 0,
+        emo: '胸口燃著自由的火，卻也知道短時間內再難回村',
+        d: { yang: 9, yin: -7, c: 5, career: 6, wealth: -4, love: 2, family: -10, body: -5 },
+        insight: '決絕出走能立刻掙脫框架，但少了緩衝與資源容易落入另一種險境。',
+      },
+      {
+        code: 'C',
+        stage: '覺察／換取時間',
+        text: '私下向父母算清自己外出打工兩年能寄回多少錢，懇請把婚事延後兩年，先讓家裡還清舊債。',
+        cReq: 35,
+        emo: '用父母最在意的家計切入，終於爭取到喘息的空間',
+        d: { yang: 4, yin: 4, c: 8, career: 6, wealth: 6, love: 2, family: 4, body: 2 },
+        insight: '在傳統結構裡，用具體的財務貢獻換取自主時間，比空喊權利更有效。',
+      },
+      {
+        code: 'D',
+        stage: '轉化／重定盟約',
+        text: '請村裡受敬重的女教師作見證，明確表達婚事可談但工作權不讓步，並同步展開城裡的實習計畫。',
+        cReq: 70,
+        emo: '不卑不亢守住底線，第一次感受到自己也能定規矩',
+        d: { yang: 6, yin: 6, c: 12, career: 9, wealth: 7, love: 6, family: 5, body: 4 },
+        insight: '借力社群中具公信力的盟友，能讓個人界線不再只是孤立的叛逆。',
+      },
+    ],
+  },
+  {
+    id: 'W03',
+    originIds: ['O02'],
+    fortune: '家庭',
+    title: '長輩贊助頭期款的無聲條款',
+    desc: '看中一間通勤方便的小宅，父母爽快提出幫忙出三百萬頭期款，唯一希望是房子買在他們社區隔壁、週末固定回家吃飯，且裝潢格局要讓他們先看過。房仲提醒這間屋況稀有，今晚不決定明天就被搶走。',
+    options: [
+      {
+        code: 'A',
+        stage: '不受／默認交換',
+        text: '先收下這筆頭期款把房子訂下來，週末多回去吃飯也沒什麼大不了，少背幾年房貸比較實際。',
+        cReq: 0,
+        emo: '算盤打得很精，但簽約時隱約覺得那把鑰匙不只屬於自己',
+        d: { yang: -4, yin: 5, c: -2, career: 0, wealth: 8, love: -5, family: 3, body: -3 },
+        insight: '華人家庭裡沒有寫在合約上的恩情，往往是最難還清的隱形利息。',
+      },
+      {
+        code: 'B',
+        stage: '受苦／賭氣全拒',
+        text: '直接回絕父母的錢並取消看房，寧可自己再租五年套房也不想一輩子被他們管東管西。',
+        cReq: 0,
+        emo: '保住了尊嚴與自由，可父母失落的表情讓你心裡也不好受',
+        d: { yang: 7, yin: -5, c: 4, career: 2, wealth: -5, love: 2, family: -7, body: -2 },
+        insight: '用築高牆來防範控制，雖然守住獨立卻也讓親情退回冷戰。',
+      },
+      {
+        code: 'C',
+        stage: '覺察／白紙黑字',
+        text: '感謝父母好意，但提議改以無息借款方式分期償還，並先說清楚裝潢與探望頻率由自己安排。',
+        cReq: 35,
+        emo: '開口時有點尷尬，但把話講開反而少了日後的猜忌',
+        d: { yang: 4, yin: 4, c: 8, career: 3, wealth: 5, love: 4, family: 5, body: 2 },
+        insight: '健康的孝道不是無條件順從，而是把金錢與情感的界線提前說清。',
+      },
+      {
+        code: 'D',
+        stage: '轉化／雙贏設計',
+        text: '誠實分享自己的生活藍圖與預算上限，邀父母一起看兩間不同距離的物件，既顧及照應也留住各自空間。',
+        cReq: 70,
+        emo: '父母感覺被尊重而非被排斥，你也穩穩握住了選擇權',
+        d: { yang: 6, yin: 6, c: 12, career: 4, wealth: 7, love: 6, family: 10, body: 4 },
+        insight: '看見長輩控制欲背後其實是怕被遺忘，就能在不讓渡主權下安撫彼此。',
+      },
+    ],
+  },
+  {
+    id: 'W04',
+    originIds: ['O02'],
+    fortune: '事業',
+    title: '體面外商升遷與老家工廠轉型',
+    desc: '你剛拿到外商資深經理的口頭晉升，年薪將突破兩百萬；同一週，老家經營三十年的傳統五金廠接到歐洲大廠試單，父親卻因不懂英文與數位報價束手無策，語氣含蓄地問你「要不要回來幫忙」。',
+    options: [
+      {
+        code: 'A',
+        stage: '不受／逃避衝突',
+        text: '以專案太忙為由先推託老家的事，專心接下外商升遷，心想父親撐了三十年總有辦法自己解決。',
+        cReq: 0,
+        emo: '履歷越來越漂亮，但每次接到老家來電都忍不住心虛',
+        d: { yang: 2, yin: 2, c: -3, career: 7, wealth: 6, love: 0, family: -8, body: -2 },
+        insight: '假裝沒看見家裡的求救訊號，短期保住舒適圈卻埋下長期的愧疚感。',
+      },
+      {
+        code: 'B',
+        stage: '受苦／犧牲承接',
+        text: '毅然婉拒外商晉升遞出辭呈，直接回家接管工廠業務，把父親的擔子全往自己肩上扛。',
+        cReq: 0,
+        emo: '親戚都誇你孝順，但面對老員工的排斥你每晚都在失眠',
+        d: { yang: 6, yin: -6, c: 3, career: -4, wealth: -6, love: -4, family: 7, body: -7 },
+        insight: '出於責任感倉促放棄自身籌碼，常讓接班變成一場兩代互耗的消耗戰。',
+      },
+      {
+        code: 'C',
+        stage: '覺察／試水顧問',
+        text: '先接下外商新職穩住現金流，同時利用週末替父親建立英文報價表與外包窗口，半年後再評估是否全職回家。',
+        cReq: 35,
+        emo: '兩邊都能顧到八成，節奏緊湊卻終於看清工廠真實體質',
+        d: { yang: 5, yin: 3, c: 8, career: 6, wealth: 5, love: 1, family: 6, body: -2 },
+        insight: '把「人生二選一」拆解成有時限的驗證期，能大幅降低誤判代價。',
+      },
+      {
+        code: 'D',
+        stage: '轉化／跨域整合',
+        text: '與父親坐下來盤點工廠股權與利潤分潤，引入專業代操團隊並由你主導海外客戶談判，讓老廠與你的職涯彼此加值。',
+        cReq: 70,
+        emo: '不再在孝順與自我實現間拉扯，走出一條屬於自己的路',
+        d: { yang: 7, yin: 5, c: 12, career: 10, wealth: 10, love: 3, family: 8, body: 3 },
+        insight: '當你不再用「犧牲」換取認同，就能用商業思維讓家族與個人一起升級。',
+      },
+    ],
+  },
+  {
+    id: 'W05',
+    originIds: ['O03'],
+    fortune: '感情',
+    title: '極夜裡的「別太打擾彼此」默契',
+    desc: '你與一位同樣在設計圈工作的對象穩定約會了半年，兩人相處優雅體面、AA 制清楚、從不干涉彼此行程。直到你在大雪夜裡高燒不退，滑開對話框想請對方順路帶藥，卻又怕顯得太依賴而停在輸入中。',
+    options: [
+      {
+        code: 'A',
+        stage: '不受／體面抽離',
+        text: '把打好的字全刪掉，自己叫外送退燒藥並吞下，不想讓一段輕鬆的關係因為生病變得沉重。',
+        cReq: 0,
+        emo: '維持了完美的獨立形象，但房間冷得讓人有點想哭',
+        d: { yang: -4, yin: 6, c: -2, career: 1, wealth: 0, love: -8, family: -2, body: -5 },
+        insight: '把過度獨立當成禮貌，最後只會把最親近的人擋在玻璃門外。',
+      },
+      {
+        code: 'B',
+        stage: '受苦／測試推開',
+        text: '突然傳訊質問對方「我們這樣到底算什麼關係」，要求對方立刻表態是否願意同居承擔彼此生活。',
+        cReq: 0,
+        emo: '積壓已久的孤單一次爆發，送出後卻立刻後悔太衝動',
+        d: { yang: 7, yin: -5, c: 3, career: -1, wealth: 0, love: -5, family: 0, body: -3 },
+        insight: '平日壓抑脆弱，到了臨界點改用逼問索取安全感，反而容易嚇退對方。',
+      },
+      {
+        code: 'C',
+        stage: '覺察／練習求助',
+        text: '老實傳訊告訴對方自己發燒了，問對方下班後若順路能不能幫忙帶瓶電解質水，不方便也沒關係。',
+        cReq: 35,
+        emo: '按下發送時心跳很快，但對方二話不說答應讓你鬆了口氣',
+        d: { yang: 4, yin: 4, c: 8, career: 1, wealth: 0, love: 8, family: 2, body: 4 },
+        insight: '適度露出軟肋並給予對方選擇空間，是把禮貌關係推進真實親密的鑰匙。',
+      },
+      {
+        code: 'D',
+        stage: '轉化／建立深度連結',
+        text: '請對方過來陪自己喝碗熱湯，病癒後坦誠聊聊彼此對親密與獨處的想像，讓邊界成為保護而非隔閡。',
+        cReq: 70,
+        emo: '第一次發現原來在北歐的長夜裡，有人能安心走進你的生活',
+        d: { yang: 6, yin: 6, c: 12, career: 2, wealth: 1, love: 12, family: 5, body: 6 },
+        insight: '真正的成熟不是不需要任何人，而是有能力在獨立與依賴之間自由切換。',
+      },
+    ],
+  },
+  {
+    id: 'W06',
+    originIds: ['O04'],
+    fortune: '身體',
+    title: '簽證倒數與急診室的心悸警訊',
+    desc: '公司剛宣布下一季將啟動 10% 組織精簡，你的綠卡排期還卡在最後關頭。連續三週每天工作十四小時後，你在深夜上線修 Bug 時突然胸悶手麻，智慧手錶跳出異常心率警示，但明天早上九點就是關鍵評核簡報。',
+    options: [
+      {
+        code: 'A',
+        stage: '不受／麻木硬撐',
+        text: '先吞兩顆止痛藥躺十分鐘，把心跳聲當成咖啡喝太多，撐完明天早上的簡報再考慮要不要預約門診。',
+        cReq: 0,
+        emo: '盯著螢幕上的程式碼，感覺身體像一台快過熱的伺服器',
+        d: { yang: 6, yin: -7, c: -3, career: 4, wealth: 2, love: -2, family: -2, body: -11 },
+        insight: '把身體警訊當成可延後的待辦事項，往往會換來強制停機的代價。',
+      },
+      {
+        code: 'B',
+        stage: '受苦／孤注一擲',
+        text: '通宵把所有備用方案與程式碼全部補齊，打算用無可取代的產出逼主管保住你的簽證名額。',
+        cReq: 0,
+        emo: '腎上腺素讓你撐過黎明，卻也明顯感到耳鳴與眼前發黑',
+        d: { yang: 9, yin: -8, c: 2, career: 7, wealth: 4, love: -4, family: -3, body: -12 },
+        insight: '在恐懼驅動下加倍燃燒自己，就算過了這一關，下一關仍會更重。',
+      },
+      {
+        code: 'C',
+        stage: '覺察／立刻止損',
+        text: '先去急診確認心電圖安全，並冷靜發訊給主管說明身體突發狀況，將簡報拆交給同組夥伴共同完成。',
+        cReq: 35,
+        emo: '放下「少我不可」的焦慮後，驚訝發現團隊其實接得住',
+        d: { yang: -3, yin: 7, c: 8, career: 2, wealth: 0, love: 3, family: 3, body: 9 },
+        insight: '承認生理極限並啟動備援，才是高壓職場裡能走得長遠的專業表現。',
+      },
+      {
+        code: 'D',
+        stage: '轉化／重構安全網',
+        text: '即刻就醫休養並重排工作優先序，同時同步啟動跨國遠端與其他國家的職涯備案，不再讓單一簽證綁架性命。',
+        cReq: 70,
+        emo: '當退路不再只有一條，胸口那塊壓了好幾年的巨石終於鬆動',
+        d: { yang: 3, yin: 8, c: 12, career: 6, wealth: 4, love: 5, family: 5, body: 12 },
+        insight: '真正的安全感不在於保住某張簽證，而在於你擁有不被單一系統掐住喉嚨的底氣。',
+      },
+    ],
+  },
+  {
+    id: 'W07',
+    originIds: ['O04'],
+    fortune: '財務',
+    title: '金手銬股票與高風險新創邀約',
+    desc: '你在大廠還有兩年才全數解鎖的限制型股票價值可觀，只要穩穩待著就能累積可觀身家。但前技術長找你加入剛拿到種子輪的 AI 新創，給出高比例股權與主導權，代價是現金減半且簽證轉移風險得自己扛。',
+    options: [
+      {
+        code: 'A',
+        stage: '不受／守成拖延',
+        text: '禮貌回絕新創邀約，把大廠股票當成最穩的護城河，告訴自己等兩年後拿完錢再談理想。',
+        cReq: 0,
+        emo: '銀行數字穩穩往上跳，可每天開會時卻越來越覺得空洞',
+        d: { yang: -3, yin: 4, c: -1, career: -2, wealth: 7, love: 0, family: 2, body: 1 },
+        insight: '金手銬最迷人的地方在於它看似安全，卻會悄悄磨平你對未知的勇氣。',
+      },
+      {
+        code: 'B',
+        stage: '受苦／梭哈賭局',
+        text: '立刻辭掉大廠放棄未解鎖股票，把積蓄全押進這場創業豪賭，相信矽谷就是贏家全拿的地方。',
+        cReq: 0,
+        emo: '熱血沸騰地簽下合約，卻在搬出辦公室那天開始擔心房租與身分',
+        d: { yang: 8, yin: -6, c: 4, career: 8, wealth: -7, love: -4, family: -4, body: -5 },
+        insight: '把翻身押在單一豪賭上，容易在外部風向一變時失去所有迴旋餘地。',
+      },
+      {
+        code: 'C',
+        stage: '覺察／量化風險',
+        text: '請移民律師與財務顧問精算最壞情境，要求新創先補齊法務保障與基本生活年薪，否則只先以週末顧問參與。',
+        cReq: 35,
+        emo: '把衝動轉化成清單與條款，看清對方到底有沒有誠意共擔風險',
+        d: { yang: 4, yin: 5, c: 8, career: 6, wealth: 5, love: 2, family: 3, body: 2 },
+        insight: '高階冒險不是閉眼往下跳，而是先算清楚降落傘能不能順利打開。',
+      },
+      {
+        code: 'D',
+        stage: '轉化／複利佈局',
+        text: '先在大廠談下核心新專案的內部創業資源，同步建立個人技術影響力與多元資產配置，讓去留都站在主動位。',
+        cReq: 70,
+        emo: '不再被大廠或新創的標籤牽著走，清楚知道自己要累積什麼資本',
+        d: { yang: 6, yin: 6, c: 12, career: 10, wealth: 9, love: 4, family: 4, body: 4 },
+        insight: '當你的價值能跨平台變現，就不再需要在安全與野心之間被迫割捨。',
+      },
+    ],
+  },
+  {
+    id: 'W08',
+    originIds: ['O05'],
+    fortune: '財務',
+    title: '宗親會投資案與堂兄的帳目黑箱',
+    desc: '家族商幫準備合資開發濱海商場，由長房堂兄掛名總負責。你在核對合約時發現兩家承包商竟是堂兄私下持股的空殼公司，報價高出市價兩成。祖父年事已高，最忌諱家族在宗親面前自亂陣腳。',
+    options: [
+      {
+        code: 'A',
+        stage: '不受／息事寧人',
+        text: '裝作沒看懂那些細目直接簽字放行，反正家族利潤還算豐厚，沒必要為了這點差額得罪長房。',
+        cReq: 0,
+        emo: '飯桌上大家依舊和氣敬酒，但你知道這筆爛帳遲早會爆',
+        d: { yang: -5, yin: 5, c: -3, career: -3, wealth: -6, love: 0, family: 2, body: -2 },
+        insight: '用沉默維護表面和氣，其實是在替未來的家族信任危機加速蓄力。',
+      },
+      {
+        code: 'B',
+        stage: '受苦／當眾掀桌',
+        text: '直接在宗親董事會上甩出查帳資料指控堂兄掏空，要求立刻撤換負責人並追回不當利益。',
+        cReq: 0,
+        emo: '全場瞬間鴉雀無聲，你贏了道理卻讓幾位叔伯徹底站在對立面',
+        d: { yang: 9, yin: -7, c: 4, career: 4, wealth: 5, love: -2, family: -10, body: -4 },
+        insight: '在重視顏面的商幫文化裡，不留退路的正面揭穿往往會引來更猛烈的反撲。',
+      },
+      {
+        code: 'C',
+        stage: '覺察／制度設防',
+        text: '私下拿著市場比價單找堂兄溝通，提議引入外部獨立會計師複審報價，替他留足台階也堵住漏洞。',
+        cReq: 35,
+        emo: '氣氛一度緊繃，但堂兄見你沒撕破臉，最終點頭重談報價',
+        d: { yang: 5, yin: 5, c: 8, career: 7, wealth: 7, love: 1, family: 5, body: 2 },
+        insight: '把矛頭指向「制度與市場行情」而非個人品格，是家族治理最實用的技術。',
+      },
+      {
+        code: 'D',
+        stage: '轉化／現代治理',
+        text: '趁這次開發案向祖父與長輩提案建立家族採購透明機制，並把堂兄擅長的在地公關改為公開績效分紅。',
+        cReq: 70,
+        emo: '既守住了家業底子，也讓老商幫第一次看見現代制度的好處',
+        d: { yang: 6, yin: 6, c: 12, career: 10, wealth: 10, love: 3, family: 9, body: 3 },
+        insight: '把暗箱裡的私心轉化為陽光下的激勵制度，才算真正接得住百年家業。',
+      },
+    ],
+  },
+  {
+    id: 'W09',
+    originIds: ['O05'],
+    fortune: '感情',
+    title: '門當戶對的商界聯姻與心裡的人',
+    desc: '兩家世交長輩在晚宴上頻頻撮合你與航運業千金，雙方若聯姻，家族進軍區域物流的資金與人脈將一次到位。但你私下已和一位個性坦率、家境平凡的獨立策展人交往半年，對方並不清楚你背後的家族壓力。',
+    options: [
+      {
+        code: 'A',
+        stage: '不受／兩頭敷衍',
+        text: '一邊繼續陪世交千金吃飯應付長輩，一邊把現任藏在檯面下，想著能拖一天是一天。',
+        cReq: 0,
+        emo: '兩邊都說了善意的謊，卻覺得自己越來越像個局外人',
+        d: { yang: -4, yin: 5, c: -3, career: 1, wealth: 2, love: -9, family: -2, body: -3 },
+        insight: '不敢讓任何人失望的拖延，最後通常會讓最在意你的人先心寒。',
+      },
+      {
+        code: 'B',
+        stage: '受苦／公開對峙',
+        text: '在壽宴上直接牽著現任的手向長輩攤牌，宣布自己絕不接受商業聯姻，就算被停掉董事職務也無所謂。',
+        cReq: 0,
+        emo: '痛快吐出了多年憋悶，但現任被滿場目光嚇得手心直冒冷汗',
+        d: { yang: 8, yin: -6, c: 4, career: -6, wealth: -6, love: 4, family: -9, body: -3 },
+        insight: '把伴侶直接推上家族戰場的火線，看似深情卻讓對方承擔了不該背的砲火。',
+      },
+      {
+        code: 'C',
+        stage: '覺察／分清公私',
+        text: '先向現任坦承家族處境並確認彼此意願，同時禮貌向世交千金表明只談商務合作不談婚約。',
+        cReq: 35,
+        emo: '少了一層猜測與曖昧，三方反而都能體面地面對現實',
+        d: { yang: 5, yin: 4, c: 8, career: 4, wealth: 2, love: 8, family: 3, body: 2 },
+        insight: '不把商業合作與私人情感混為一談，是對伴侶與合作對象最基本的尊重。',
+      },
+      {
+        code: 'D',
+        stage: '轉化／實力換自由',
+        text: '主動提出不靠聯姻也能促成兩家物流合作的具體方案，並循序安排現任與家族開明長輩自然認識。',
+        cReq: 70,
+        emo: '用實力證明事業不必拿婚姻當籌碼，感情也終於能走在陽光下',
+        d: { yang: 6, yin: 6, c: 12, career: 9, wealth: 6, love: 11, family: 7, body: 4 },
+        insight: '在資源豐厚的家族裡，唯有自己能創造獨立價值，才能把愛情從籌碼變回選擇。',
+      },
+    ],
+  },
+  {
+    id: 'W10',
+    originIds: ['O06'],
+    fortune: '身體',
+    title: '專案收尾前夕的耳鳴與「別添麻煩」',
+    desc: '部門承接的年度大案只剩十天交付，前輩剛因自律神經失調請假，主管拍拍你的肩說「接下來就靠你撐住大家了」。這幾天你右耳持續嗡鳴、早上刷牙會乾嘔，但看著同事都在加班，你怎麼也開不了口請假。',
+    options: [
+      {
+        code: 'A',
+        stage: '不受／沉默忍耐',
+        text: '買了藥妝店維他命照常準時打卡，把耳鳴藏在微笑背後，心想只要再撐十天就能好好睡一覺。',
+        cReq: 0,
+        emo: '沒給任何人添麻煩，卻在洗手間鏡子裡看見自己發白的嘴唇',
+        d: { yang: -4, yin: 6, c: -3, career: 3, wealth: 1, love: -2, family: -2, body: -10 },
+        insight: '把「不添麻煩」奉為最高美德時，第一個被犧牲的永遠是自己的健康。',
+      },
+      {
+        code: 'B',
+        stage: '受苦／爆發失控',
+        text: '在進度會議上情緒潰堤，當眾指責主管人力配置失當並直接摔下資料離開辦公室。',
+        cReq: 0,
+        emo: '壓抑太久的委屈終於宣洩，回家後卻又被強烈的罪惡感淹沒',
+        d: { yang: 8, yin: -7, c: 3, career: -7, wealth: -2, love: -2, family: -1, body: -4 },
+        insight: '平日從不表達界線，等到徹底崩潰才反擊，常讓旁人只記得你的失態。',
+      },
+      {
+        code: 'C',
+        stage: '覺察／客觀示警',
+        text: '先去耳鼻喉科拿到診斷書，拿著具體工時清單向主管報備必須縮減工時並申請跨組支援。',
+        cReq: 35,
+        emo: '用醫療證明與數據取代情緒道歉，主管反而認真開始調度人力',
+        d: { yang: 4, yin: 5, c: 8, career: 4, wealth: 1, love: 2, family: 3, body: 8 },
+        insight: '在重視秩序的職場裡，把個人極限轉譯為客觀風險報告，最能有效保護自己。',
+      },
+      {
+        code: 'D',
+        stage: '轉化／重塑協作',
+        text: '如實就醫並提議把最後十天的交付拆為「必達核心」與「次要優化」，讓整個團隊在合理工時內安全著陸。',
+        cReq: 70,
+        emo: '原來保護自己同時也能替同事卸下重擔，團隊氣氛鬆開許多',
+        d: { yang: 5, yin: 7, c: 12, career: 8, wealth: 3, love: 4, family: 4, body: 11 },
+        insight: '真正的「不添麻煩」，是避免讓自己倒下，並帶著團隊一起停下無效消耗。',
+      },
+    ],
+  },
+  {
+    id: 'W11',
+    originIds: ['O07'],
+    fortune: '事業',
+    title: '停電夜裡的遠端合約與離境船票',
+    desc: '邊境局勢再度緊張，你剛靠著太陽能電池與微弱網路，接到一家歐洲設計工作室的長期遠端合約，薪水以歐元結算。與此同時，表哥籌到一筆錢邀你一起買張高價仲介機票先離開國家，但去了人生地不熟，一切都得從零打工。',
+    options: [
+      {
+        code: 'A',
+        stage: '不受／觀望停擺',
+        text: '覺得兩邊風險都太大，既沒簽下遠端合約也沒跟表哥走，先守在家裡看看下個月局勢會不會好轉。',
+        cReq: 0,
+        emo: '暫時沒有失去什麼，但停電的夜晚越發讓人感到無力',
+        d: { yang: -5, yin: 5, c: -3, career: -7, wealth: -5, love: 0, family: 3, body: -2 },
+        insight: '在動盪環境中把「等待局勢明朗」當作策略，往往會錯過最關鍵的窗口。',
+      },
+      {
+        code: 'B',
+        stage: '受苦／孤身遠走',
+        text: '變賣手邊僅存的設備湊齊旅費，立刻跟表哥離開家鄉，哪怕去外地洗盤子也要先逃離這裡。',
+        cReq: 0,
+        emo: '踏上異鄉土地那天終於沒了警報聲，卻也斷了原本累積的專業',
+        d: { yang: 8, yin: -6, c: 4, career: -3, wealth: -4, love: -4, family: -7, body: 3 },
+        insight: '純粹為了逃離而切斷所有累積，雖然保命卻可能讓自己困在底層很久。',
+      },
+      {
+        code: 'C',
+        stage: '覺察／先穩外幣',
+        text: '先簽下歐洲遠端合約把歐元收入握在手裡，添購穩定供電與衛星網路設備，並把三成收入存成隨時可撤離的緊急基金。',
+        cReq: 35,
+        emo: '手上有硬通貨也有專業舞台，心裡第一次不再那麼慌亂',
+        d: { yang: 5, yin: 4, c: 8, career: 9, wealth: 10, love: 2, family: 5, body: 2 },
+        insight: '在失序環境中先建立「不受單一地域限制的收入」，是最穩的避險底牌。',
+      },
+      {
+        code: 'D',
+        stage: '轉化／跨界紮根',
+        text: '接下歐洲遠端案並組建兩位在地夥伴的小型工作室，既幫家人與同鄉創造外匯收入，也藉客戶背書申請合法工作簽證。',
+        cReq: 70,
+        emo: '不再只是被命運推著逃跑，而是用專業替自己和身邊的人開出一條生路',
+        d: { yang: 7, yin: 5, c: 12, career: 12, wealth: 11, love: 4, family: 9, body: 4 },
+        insight: '把個人技能變成能跨境流動的價值，就能在任何動盪裡保有尊嚴與選擇權。',
+      },
+    ],
+  },
+  {
+    id: 'W12',
+    originIds: ['O08'],
+    fortune: '財務',
+    title: '披索單週暴跌與樂團的最後積蓄',
+    desc: '本國貨幣短短七天又貶值兩成，你與樂團存了半年的演出費眼看就要縮水。團員提議乾脆今晚全拿去辦一場盛大派對、買把夢寐以求的復古吉他，反正「明天錢更不值錢」；但下個月房東已預告要改用美元計租。',
+    options: [
+      {
+        code: 'A',
+        stage: '不受／及時行樂',
+        text: '笑著舉杯贊成團員的提議，把錢換成今晚的烤肉、紅酒與好吉他，明天的房租明天再想辦法。',
+        cReq: 0,
+        emo: '今夜的歌聲與笑聲無比迷人，只是隔天醒來口袋空得發慌',
+        d: { yang: 4, yin: -4, c: -3, career: -2, wealth: -9, love: 5, family: 1, body: 2 },
+        insight: '用享受當下來對抗通膨焦慮，短期很痛快，長期卻讓生活永遠處在救火狀態。',
+      },
+      {
+        code: 'B',
+        stage: '受苦／翻臉退團',
+        text: '氣憤指責團員毫無遠見，直接要求分錢拆夥，決定放棄音樂去考枯燥但穩定的行政職。',
+        cReq: 0,
+        emo: '為了安全感切斷了最熱愛的舞台，整個人卻變得沉悶易怒',
+        d: { yang: -5, yin: 5, c: 3, career: -4, wealth: 5, love: -6, family: 0, body: -5 },
+        insight: '從極端放縱直接擺盪到極端壓抑，往往會連同自己的生命力一起砍掉。',
+      },
+      {
+        code: 'C',
+        stage: '覺察／分帳止血',
+        text: '冷靜提議把積蓄切成兩份：七成立刻換成美元預繳下季房租與公積金，剩餘三成照樣買酒慶功。',
+        cReq: 35,
+        emo: '既沒掃了大家的興，也讓自己終於能安穩睡上一覺',
+        d: { yang: 3, yin: 5, c: 8, career: 4, wealth: 9, love: 4, family: 3, body: 3 },
+        insight: '紀律不必是快樂的敵人，先替生活築好堤防，歌聲反而唱得更自在。',
+      },
+      {
+        code: 'D',
+        stage: '轉化／外匯舞台',
+        text: '說服樂團把積蓄換成外幣並投資錄音設備，接下觀光區外幣駐唱與海外線上編曲單，讓音樂本身成為抗通膨資產。',
+        cReq: 70,
+        emo: '團員看見美元進帳後眼神全亮了，熱情與麵包第一次站在同一邊',
+        d: { yang: 6, yin: 6, c: 12, career: 10, wealth: 12, love: 6, family: 5, body: 4 },
+        insight: '真正保護熱愛的方式，是替它找到能抵抗環境震盪的商業結構。',
+      },
+    ],
+  },
+];
 
     const EVENTS = [
       {
@@ -690,33 +1764,214 @@
       el.innerHTML = `<svg viewBox="0 0 ${size} ${size}" width="220" height="220" aria-label="雷達圖">${grid}${axes}<polygon points="${dataPts}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2"/>${dots}</svg>`;
     }
 
-    function buildDeck(totalStages) {
-      if (totalStages === 20) return [...EVENTS];
-      const order = ['身體', '家庭', '感情', '事業', '財務'];
-      const byF = {};
-      order.forEach(f => {
-        const list = EVENTS.filter(e => e.fortune === f);
-        for (let i = list.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [list[i], list[j]] = [list[j], list[i]];
+        const BIRTH_PROFILES = ORIGINS.map(o => ({
+      id: o.id,
+      flag: o.flag,
+      shortName: o.name.slice(0, 6),
+      name: o.name,
+      region: o.country,
+      culture: o.culture,
+      diffLabel: o.difficulty,
+      diffClass: (o.difficulty === '極難翻身' || o.difficulty === '高壓挑戰') ? 'hard' : (o.difficulty === '表面安穩' ? 'easy' : ''),
+      tagline: o.intro,
+      weakHint: o.weakHint,
+      init: o.init
+    }));
+
+    let selectedProfile = null;
+
+    function getBarColor(v) {
+      if (v >= 65) return '#34d399';
+      if (v <= 38) return '#f87171';
+      return '#f5c36c';
+    }
+
+    function renderProfileCard(profile) {
+      selectedProfile = profile;
+      document.getElementById('reinc-flag').textContent = profile.flag;
+      document.getElementById('reinc-name').textContent = profile.name;
+      const diffEl = document.getElementById('reinc-diff');
+      diffEl.textContent = profile.diffLabel || '挑戰';
+      diffEl.className = 'reinc-diff ' + (profile.diffClass || '');
+      document.getElementById('reinc-meta').textContent = `${profile.region}｜${profile.culture}`;
+      document.getElementById('reinc-tagline').textContent = profile.tagline;
+
+      const ini = profile.init;
+      document.getElementById('reinc-energy-row').innerHTML = `
+        <div class="reinc-e-chip" style="color:var(--yang);">☀️ 陽 ${ini.yang}</div>
+        <div class="reinc-e-chip" style="color:var(--yin);">🌊 陰 ${ini.yin}</div>
+        <div class="reinc-e-chip" style="color:var(--c);">🔮 C圈 ${ini.c}</div>
+      `;
+
+      const fRows = [
+        ['事業', ini.career], ['財務', ini.wealth],
+        ['感情', ini.love], ['家庭', ini.family], ['身體', ini.body]
+      ];
+      document.getElementById('reinc-bars').innerHTML = fRows.map(([lb, val]) => `
+        <div class="reinc-bar-item">
+          <span class="reinc-bar-label">${lb}</span>
+          <div class="reinc-bar-track">
+            <div class="reinc-bar-fill" style="width:${val}%;background:${getBarColor(val)};"></div>
+          </div>
+          <span class="reinc-bar-val" style="color:${getBarColor(val)};">${val}</span>
+        </div>
+      `).join('');
+    }
+
+    function rollRandomProfile(withAnim = true) {
+      const list = BIRTH_PROFILES;
+      const pool = list.length > 1 && selectedProfile
+        ? list.filter(p => p.id !== selectedProfile.id)
+        : list;
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      if (!withAnim) { renderProfileCard(picked); return; }
+
+      AudioFX.click();
+      const card = document.getElementById('reinc-card');
+      card.classList.add('rolling');
+      let ticks = 0;
+      const timer = setInterval(() => {
+        const tmp = list[Math.floor(Math.random() * list.length)];
+        renderProfileCard(tmp);
+        ticks++;
+        if (ticks >= 5) {
+          clearInterval(timer);
+          renderProfileCard(picked);
+          card.classList.remove('rolling');
+          AudioFX.good();
         }
-        byF[f] = list;
+      }, 65);
+    }
+
+    function openProfilePicker() {
+      AudioFX.click();
+      const list = BIRTH_PROFILES;
+      const container = document.getElementById('profile-list');
+      container.innerHTML = list.map(p => {
+        const isSel = selectedProfile && selectedProfile.id === p.id;
+        return `
+          <button type="button" class="profile-opt ${isSel ? 'selected' : ''}" data-pid="${p.id}">
+            <span style="font-size:24px;flex-shrink:0;">${p.flag}</span>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
+                <strong style="font-size:13.5px;color:#fff;">${p.name}</strong>
+                <span class="reinc-diff ${p.diffClass || ''}">${p.diffLabel || ''}</span>
+              </div>
+              <div class="muted" style="font-size:11px;margin-top:2px;">${p.region}｜${p.culture}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.profile-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = list.find(x => x.id === btn.dataset.pid);
+          if (found) {
+            AudioFX.good();
+            renderProfileCard(found);
+          }
+          document.getElementById('modal-profiles').classList.add('hidden');
+        });
       });
-      const deck = [];
-      for (let round = 0; round < 2; round++) {
-        order.forEach(f => { if (byF[f][round]) deck.push(byF[f][round]); });
+      document.getElementById('modal-profiles').classList.remove('hidden');
+    }
+
+    function toggleStatusDrawer(open) {
+      const drawer = document.getElementById('status-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (!drawer || !backdrop) return;
+      if (open) {
+        drawer.classList.add('drawer-open');
+        backdrop.classList.add('open');
+        document.body.classList.add('no-scroll');
+      } else {
+        drawer.classList.remove('drawer-open');
+        backdrop.classList.remove('open');
+        document.body.classList.remove('no-scroll');
       }
-      return deck;
+    }
+
+    function setFeedbackVisible(show) {
+      const fb = document.getElementById('feedback-box');
+      const bg = document.getElementById('fb-backdrop');
+      if (show) {
+        fb.classList.remove('hidden');
+        if (window.innerWidth < 820 && bg) bg.classList.add('open');
+      } else {
+        fb.classList.add('hidden');
+        if (bg) bg.classList.remove('open');
+      }
+    }
+
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildDeck(totalStages, profile) {
+      const prof = profile || selectedProfile || BIRTH_PROFILES[0];
+      const ini = prof.init;
+      // 1. 必出該出生國家／宗教文化專屬考驗
+      const signature = shuffleArray(WORLD_EVENTS.filter(ev => ev.originIds && ev.originIds.includes(prof.id)))
+        .map(ev => ({ ...ev, isWorld: true }));
+
+      // 2. 依角色初始五運「由弱到強」排序，失衡越嚴重的運勢配重越高
+      const fortuneRank = [
+        ['事業', ini.career],
+        ['財務', ini.wealth],
+        ['感情', ini.love],
+        ['家庭', ini.family],
+        ['身體', ini.body]
+      ].sort((a, b) => a[1] - b[1]).map(x => x[0]);
+
+      const byF = {};
+      fortuneRank.forEach(f => {
+        byF[f] = shuffleArray(EVENTS.filter(e => e.fortune === f));
+      });
+
+      const need = Math.max(0, totalStages - signature.length);
+      const picked = [];
+      // 配重抽牌：最弱 2 運優先多抽，讓每個不平衡開局遇到截然不同的考驗結構
+      const quota = totalStages <= 10 ? [3, 3, 2, 1, 1] : [4, 4, 4, 4, 4];
+      fortuneRank.forEach((f, idx) => {
+        const take = Math.min(quota[idx], byF[f].length);
+        for (let k = 0; k < take && picked.length < need; k++) {
+          picked.push(byF[f].shift());
+        }
+      });
+      // 若仍不足則從剩餘題庫補齊
+      if (picked.length < need) {
+        const rest = shuffleArray(Object.values(byF).flat());
+        while (picked.length < need && rest.length) picked.push(rest.shift());
+      }
+
+      // 將專屬題穿插在前段（第 1 關與第 4~6 關附近），其餘隨機洗牌避免固定順序
+      const general = shuffleArray(picked);
+      const deck = [];
+      if (signature.length >= 1) deck.push(signature[0]);
+      const midPoint = Math.min(3, general.length);
+      deck.push(...general.slice(0, midPoint));
+      if (signature.length >= 2) deck.push(signature[1]);
+      deck.push(...general.slice(midPoint));
+      if (signature.length > 2) deck.push(...signature.slice(2));
+      return deck.slice(0, totalStages);
     }
 
     function initGame(totalStages) {
       AudioFX.click();
+      const prof = selectedProfile || BIRTH_PROFILES[0];
+      const ini = prof.init;
       state = {
+        profile: prof,
         total: totalStages,
-        deck: buildDeck(totalStages),
+        deck: buildDeck(totalStages, prof),
         idx: 0,
-        yang: 50, yin: 50, c: 50,
-        f: { career: 50, wealth: 50, love: 50, family: 50, body: 50 },
+        yang: ini.yang, yin: ini.yin, c: ini.c,
+        f: { career: ini.career, wealth: ini.wealth, love: ini.love, family: ini.family, body: ini.body },
         breatheLeft: 3,
         streak: 0,
         badCount: { rel: 0, body: 0, money: 0 },
@@ -728,6 +1983,9 @@
         answered: false,
         reportText: ''
       };
+      document.body.classList.add('is-playing');
+      toggleStatusDrawer(false);
+      setFeedbackVisible(false);
       document.getElementById('view-intro').classList.add('hidden');
       document.getElementById('view-summary').classList.add('hidden');
       document.getElementById('view-pause').classList.add('hidden');
@@ -735,7 +1993,7 @@
       document.getElementById('btn-restart-top').classList.remove('hidden');
       updateDashboard();
       renderStage();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0 });
     }
 
     function updateDashboard() {
@@ -782,25 +2040,40 @@
       } else {
         banner.classList.add('hidden');
       }
-    }
 
-    function shuffleArray(arr) {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
+      // 同步手機版 Sticky 單行能量列
+      const prof = state.profile || BIRTH_PROFILES[0];
+      const hudId = document.getElementById('hud-id');
+      if (hudId) {
+        hudId.textContent = `${prof.flag} ${prof.shortName || prof.name}`;
+        document.getElementById('hud-stage').textContent = `${state.idx + 1}/${state.total}`;
+        document.getElementById('hud-yang').textContent = state.yang;
+        document.getElementById('hud-yin').textContent = state.yin;
+        document.getElementById('hud-c').textContent = state.c;
+        document.getElementById('hud-c-wrap').classList.toggle('d-ready', state.c >= 70);
+
+        const hudBreathe = document.getElementById('btn-hud-breathe');
+        document.getElementById('hud-breathe-left').textContent = state.breatheLeft;
+        hudBreathe.disabled = state.breatheLeft <= 0 || state.answered;
+
+        document.getElementById('hud-debuff-dot').classList.toggle('hidden', activeDebuffs.length === 0);
+        document.getElementById('drawer-profile-title').textContent = `${prof.flag} ${prof.name}`;
+        document.getElementById('drawer-debuff-summary').textContent = activeDebuffs.length
+          ? activeDebuffs.join('・')
+          : '目前無壞種子債務 ✨';
       }
-      return a;
     }
 
     function renderStage() {
       state.answered = false;
       const ev = state.deck[state.idx];
       document.getElementById('stage-progress').textContent = `第 ${state.idx + 1} / ${state.total} 關`;
-      document.getElementById('stage-fortune').textContent = `${ev.id}・${ev.fortune}運`;
+      document.getElementById('stage-fortune').textContent = ev.isWorld
+        ? `🌍 ${state.profile.flag} 專屬・${ev.fortune}運`
+        : `${ev.id}・${ev.fortune}運`;
       document.getElementById('event-title').textContent = ev.title;
       document.getElementById('event-desc').textContent = ev.desc;
-      document.getElementById('feedback-box').classList.add('hidden');
+      setFeedbackVisible(false);
 
       const cLocked = state.c < 35;
       const dUnlocked = state.c >= 70;
@@ -817,20 +2090,20 @@
         const isD = opt.code === 'D';
         const locked = (opt.code === 'C' && cLocked) || (isD && !dUnlocked);
         const lockLabel = locked
-          ? (isD ? '🔒 需 C 圈 ≥ 70 解鎖' : '🔒 C 圈 < 35 鎖定（可用深呼吸解鎖）')
+          ? (isD ? '🔒 C圈≥70 解鎖' : '🔒 C<35（點上方🫁深呼吸解鎖）')
           : '';
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'opt-btn';
+        btn.className = 'opt-btn opt-btn-compact';
         btn.dataset.origIdx = origIdx;
         btn.disabled = locked;
         btn.innerHTML = `
-          <div class="opt-head">
-            <span class="opt-tag" style="background:rgba(148,163,184,0.16);color:#cbd5e1;">選項 ${displayIdx + 1}</span>
-            <span class="muted" style="font-size:11px;">${lockLabel}</span>
+          <span class="opt-num-badge">${displayIdx + 1}</span>
+          <div class="opt-body">
+            <div class="opt-meta-inline">${lockLabel ? `<span class="muted" style="font-size:10.5px;">${lockLabel}</span>` : ''}</div>
+            <div class="opt-text">${opt.text}</div>
           </div>
-          <div class="opt-text">${opt.text}</div>
         `;
         btn.addEventListener('click', () => handleChoice(origIdx));
         container.appendChild(btn);
@@ -861,11 +2134,9 @@
         const idx = Number(b.dataset.origIdx);
         const o = ev.options[idx];
         const tagCls = o.code === 'A' ? 'tag-a' : o.code === 'B' ? 'tag-b' : o.code === 'C' ? 'tag-c' : 'tag-d';
-        const tagEl = b.querySelector('.opt-tag');
-        if (tagEl) {
-          tagEl.removeAttribute('style');
-          tagEl.className = `opt-tag ${tagCls}`;
-          tagEl.textContent = `${o.code}・${o.stage}` + (idx === optIdx ? '（你的選擇）' : '');
+        const metaEl = b.querySelector('.opt-meta-inline');
+        if (metaEl) {
+          metaEl.innerHTML = `<span class="opt-tag ${tagCls}">${o.code}・${o.stage}${idx === optIdx ? '（你的選擇）' : ''}</span>`;
         }
         if (idx === optIdx) {
           b.style.borderColor = o.code === 'D' ? 'rgba(245,195,108,0.9)' : o.code === 'C' ? 'rgba(167,139,250,0.85)' : 'rgba(248,113,113,0.75)';
@@ -955,7 +2226,7 @@
         nextIdx >= state.total ? '查看終局《五運觀心復盤卡》→' :
         isPause ? '進入「痛的參解六步驟」觀心暫停點 →' : '進入下一關 →';
 
-      document.getElementById('feedback-box').classList.remove('hidden');
+      setFeedbackVisible(true);
     }
 
     function proceedNext() {
@@ -1004,6 +2275,9 @@
 
     function startPauseRitual() {
       AudioFX.bowl();
+      document.body.classList.remove('is-playing');
+      toggleStatusDrawer(false);
+      setFeedbackVisible(false);
       state.pauseStep = 0;
       state.pauseGainC = 0;
       state.pauseGainYin = 0;
@@ -1056,6 +2330,9 @@
 
     function showSummary() {
       AudioFX.gold();
+      document.body.classList.remove('is-playing');
+      toggleStatusDrawer(false);
+      setFeedbackVisible(false);
       document.getElementById('view-game').classList.add('hidden');
       document.getElementById('view-pause').classList.add('hidden');
       document.getElementById('view-summary').classList.remove('hidden');
@@ -1103,7 +2380,8 @@
       };
 
       document.getElementById('end-tier-title').textContent = tier.title;
-      document.getElementById('end-tier-desc').textContent = tier.desc;
+      const prof = state.profile || BIRTH_PROFILES[0];
+      document.getElementById('end-tier-desc').textContent = `【${prof.flag} ${prof.region}・${prof.name}】` + tier.desc;
       document.getElementById('end-rx').textContent = tier.rx;
 
       renderSvgRadar('end-fortune-radar', ['事業', '財務', '感情', '家庭', '身體'], [f.career, f.wealth, f.love, f.family, f.body], '#38bdf8', 'rgba(56,189,248,0.26)');
@@ -1116,7 +2394,7 @@
         <div class="stat-box"><div class="muted">享受／轉頻</div><div style="font-size:20px;font-weight:800;color:#fde68a;">${state.counts.D}</div></div>
       `;
 
-      state.reportText = `【五運心理能量遊戲 v0.2｜觀心復盤卡】\n評級：${tier.title}\nC圈覺察：${state.c}｜陽能量：${state.yang}｜陰能量：${state.yin}\n五運：事${f.career} / 財${f.wealth} / 情${f.love} / 家${f.family} / 體${f.body}\n五軸：品質${axes.quality} / 珍惜${axes.cherish} / 累積${axes.accumulate} / 落地${axes.grounding} / 體運${axes.vitality}\n抉擇統計：不受${state.counts.A}・忍受${state.counts.B}・接受${state.counts.C}・享受${state.counts.D}\n明天 24 小時處方箋：${tier.rx}`;
+      state.reportText = `【五運心理能量遊戲 v0.3｜80 億分之一觀心復盤卡】\n出身：${prof.flag} ${prof.region}・${prof.name}（${prof.diffLabel}）\n評級：${tier.title}\nC圈覺察：${state.c}｜陽能量：${state.yang}｜陰能量：${state.yin}\n五運：事${f.career} / 財${f.wealth} / 情${f.love} / 家${f.family} / 體${f.body}\n五軸：品質${axes.quality} / 珍惜${axes.cherish} / 累積${axes.accumulate} / 落地${axes.grounding} / 體運${axes.vitality}\n抉擇統計：不受${state.counts.A}・忍受${state.counts.B}・接受${state.counts.C}・享受${state.counts.D}\n明天 24 小時處方箋：${tier.rx}`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1151,25 +2429,65 @@
       document.getElementById('btn-breath-done').addEventListener('click', finishBreathe);
       document.getElementById('btn-pause-continue').addEventListener('click', () => {
         AudioFX.click();
+        document.body.classList.add('is-playing');
         document.getElementById('view-pause').classList.add('hidden');
         document.getElementById('view-game').classList.remove('hidden');
         state.idx++;
         renderStage();
+        window.scrollTo({ top: 0 });
       });
       document.getElementById('btn-copy-report').addEventListener('click', copyReport);
       const resetToIntro = () => {
         AudioFX.click();
+        document.body.classList.remove('is-playing');
+        toggleStatusDrawer(false);
+        setFeedbackVisible(false);
         document.getElementById('view-game').classList.add('hidden');
         document.getElementById('view-pause').classList.add('hidden');
         document.getElementById('view-summary').classList.add('hidden');
         document.getElementById('view-intro').classList.remove('hidden');
         document.getElementById('btn-restart-top').classList.add('hidden');
+        window.scrollTo({ top: 0 });
       };
       document.getElementById('btn-play-again').addEventListener('click', resetToIntro);
       document.getElementById('btn-restart-top').addEventListener('click', resetToIntro);
       document.getElementById('btn-sound').addEventListener('click', (e) => {
         const on = AudioFX.toggle();
-        e.currentTarget.textContent = on ? '🔊 音效開' : '🔇 靜音';
+        const txt = on ? '🔊 音效開' : '🔇 靜音';
+        e.currentTarget.textContent = txt;
+        const ds = document.getElementById('btn-drawer-sound');
+        if (ds) ds.textContent = txt;
+      });
+
+      // 開局《80 億分之一》投胎抽卡與自選 8 身份
+      rollRandomProfile(false);
+      document.getElementById('btn-reroll').addEventListener('click', () => rollRandomProfile(true));
+      document.getElementById('btn-pick-profile').addEventListener('click', openProfilePicker);
+      document.getElementById('btn-close-profiles').addEventListener('click', () => {
+        document.getElementById('modal-profiles').classList.add('hidden');
+      });
+
+      // 手機 HUD 與狀態 Drawer 綁定
+      document.getElementById('btn-hud-breathe').addEventListener('click', openBreatheModal);
+      document.getElementById('btn-hud-status').addEventListener('click', () => {
+        AudioFX.click();
+        toggleStatusDrawer(true);
+      });
+      document.getElementById('debuff-banner').addEventListener('click', () => {
+        if (window.innerWidth < 820) toggleStatusDrawer(true);
+      });
+      ['btn-drawer-close', 'btn-drawer-back', 'drawer-backdrop'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => toggleStatusDrawer(false));
+      });
+      document.getElementById('btn-drawer-sound').addEventListener('click', (e) => {
+        const on = AudioFX.toggle();
+        const txt = on ? '🔊 音效開' : '🔇 靜音';
+        e.currentTarget.textContent = txt;
+        document.getElementById('btn-sound').textContent = txt;
+      });
+      document.getElementById('btn-drawer-restart').addEventListener('click', () => {
+        toggleStatusDrawer(false);
+        resetToIntro();
       });
     }
     if (document.readyState === 'loading') {
