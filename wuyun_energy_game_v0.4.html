@@ -580,7 +580,7 @@
               <div class="meter-track"><div id="bar-yin" class="meter-fill" style="width:50%;background:var(--yin);"></div></div>
             </div>
             <div class="meter-row">
-              <div class="meter-head"><span>🔮 C 圈覺察（70 解鎖 D 層）</span><strong id="val-c" style="color:var(--c);">50</strong></div>
+              <div class="meter-head"><span>🔮 C 圈覺察（55 看見更高一層）</span><strong id="val-c" style="color:var(--c);">50</strong></div>
               <div class="meter-track"><div id="bar-c" class="meter-fill" style="width:50%;background:var(--c);"></div></div>
             </div>
             <div id="drawer-root-info" class="muted" style="font-size:11.5px;margin-top:6px;"></div>
@@ -708,6 +708,20 @@
   </div>
 
   <!-- GOLDEN GLIMMER MODAL（金色微光時刻） -->
+  <div id="modal-rules" class="modal-bg hidden">
+    <div class="modal">
+      <span class="hero-badge">📜 開始前 20 秒看懂規則</span>
+      <h2 style="color:#fde68a;margin:8px 0 8px;">怎麼玩</h2>
+      <div style="font-size:13.5px;color:#e2e8f0;line-height:1.75;">
+        <p style="margin:0 0 6px;">1. 每關是一個生活情境，選你<strong>真的會做</strong>的那一個。選項沒有標答案，作答後才揭曉，也會告訴你更好的一步。</p>
+        <p style="margin:0 0 6px;">2. 看行為本身，不必猜出題者的心意：逃避、硬撐、委屈自己去討好，通常都不是最好的一步。</p>
+        <p style="margin:0 0 6px;">3. 🔮 <strong>C 圈＝覺察力</strong>。C 圈到 55，每題會多出現一個更高層次的選項。卡住時按 🫁 深呼吸，C 圈 +10（每局 3 次）。</p>
+        <p style="margin:0 0 6px;">4. 選錯沒關係：下一關前可以寫「24 小時超級觀心書」止血；不處理的課題，會換張臉再來一次（郵差回馬槍）。</p>
+        <p style="margin:0 0 10px;">5. 總分＝五運平均 50%＋C 圈 30%＋陰陽平衡 20%。不是一題定生死，走完一世看整體。</p>
+      </div>
+      <button id="btn-rules-ok" type="button" class="btn-primary">我懂了，開始降生 →</button>
+    </div>
+  </div>
   <div id="modal-glimmer" class="modal-bg hidden">
     <div class="modal" style="text-align:center;">
       <div class="art-banner" style="width:calc(100% + 32px);margin:-18px -16px 12px;height:120px;">
@@ -894,6 +908,9 @@
     let breathInterval = null;
     let cachedLightNotes = SAMPLE_BOARD.map(x => ({ note: x.light_note, by: x.nickname }));
 
+    const D_UNLOCK = 55;        // C 圈達此值才看得到更高一層（D）
+    const WRONG_SCALE = 0.75;
+    const RIGHT_SCALE = 0.6;    // 答對的五運／陰陽加分倍率（v0.4.1）   // 答錯的扣分倍率（v0.4.1 調降，讓中間分數帶變厚）
     function clamp(v) { return Math.max(0, Math.min(100, Math.round(v))); }
     function shuffleArray(arr) {
       const a = arr.slice();
@@ -955,6 +972,10 @@
 
     function startBirthRitual() {
       if (!DATA_ORIGINS || !DATA_EVENTS) { showToast('題庫載入中，請稍候一秒'); return; }
+      if (!readLS('wuyun_v041_rules_seen', false)) {
+        document.getElementById('modal-rules').classList.remove('hidden');
+        return;
+      }
       AudioFX.bowl();
       const modal = document.getElementById('modal-birth');
       document.getElementById('birth-rolling').classList.remove('hidden');
@@ -1206,27 +1227,31 @@
         sbBtn.classList.add('hidden');
       }
 
-      const cLocked = state.c < 35;
-      const dUnlocked = state.c >= 70;
+      const cLocked = false; // v0.4.1：不再鎖住正解，避免開局只剩錯答
+      const dUnlocked = state.c >= D_UNLOCK;
       const container = document.getElementById('options-container');
       container.innerHTML = '';
 
       const indexed = ev.options.map((opt, origIdx) => ({ opt, origIdx }));
+      // 未解鎖的更高一層：作答前完全不顯示，作答後才揭曉
       const unlocked = shuffleArray(indexed.filter(({ opt }) => !((opt.code === 'C' && cLocked) || (opt.code === 'D' && !dUnlocked))));
       const locked = indexed.filter(({ opt }) => (opt.code === 'C' && cLocked) || (opt.code === 'D' && !dUnlocked));
       const ordered = [...unlocked, ...locked];
 
-      ordered.forEach(({ opt, origIdx }, idx) => {
+      let shownNo = 0;
+      ordered.forEach(({ opt, origIdx }) => {
+        const idx = ((opt.code === 'D' && !dUnlocked)) ? -1 : shownNo++;
         const isD = opt.code === 'D';
         const isLocked = (opt.code === 'C' && cLocked) || (isD && !dUnlocked);
-        const lockText = isLocked ? (isD ? '🔒 C圈≥70 解鎖' : '🔒 C<35（點🫁深呼吸解鎖）') : '';
+        const lockText = '';
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'opt-btn';
         btn.dataset.origIdx = origIdx;
         btn.disabled = isLocked;
+        if (isLocked) { btn.style.display = 'none'; btn.dataset.hiddenLayer = '1'; }
         btn.innerHTML = `
-          <span class="opt-num">${idx + 1}</span>
+          <span class="opt-num">${idx >= 0 ? idx + 1 : '✧'}</span>
           <div class="opt-body">
             <div class="opt-meta">${lockText ? `<span class="muted" style="font-size:10.5px;">${lockText}</span>` : ''}</div>
             <div class="opt-text">${opt.text}</div>
@@ -1248,7 +1273,8 @@
         document.getElementById('btn-super-book').classList.add('hidden');
       }
 
-      if (ev.subQuestion && ev.subQuestion.choices && ev.subQuestion.choices.length) {
+      const chosen = ev.options[origIdx];
+      if (ev.subQuestion && ev.subQuestion.choices && ev.subQuestion.choices.length && (chosen.code === 'C' || chosen.code === 'D')) {
         AudioFX.click();
         openMotiveModal(ev, origIdx);
       } else {
@@ -1300,7 +1326,9 @@
         const tagCls = o.code === 'A' ? 'tag-a' : o.code === 'B' ? 'tag-b' : o.code === 'C' ? 'tag-c' : 'tag-d';
         const trapHtml = o.trapTag ? `<span class="opt-tag tag-trap">${o.trapTag}</span>` : '';
         const metaEl = b.querySelector('.opt-meta');
-        if (metaEl) metaEl.innerHTML = `<span class="opt-tag ${tagCls}">${o.code}・${o.stage}${idx === optIdx ? '（你的選擇）' : ''}</span>${trapHtml}`;
+        const layerNote = b.dataset.hiddenLayer ? `<span class="muted" style="font-size:10.5px;">（C圈達 ${D_UNLOCK} 才會出現的更高一層）</span>` : '';
+        if (b.dataset.hiddenLayer) { b.style.display = ''; b.style.opacity = '0.75'; }
+        if (metaEl) metaEl.innerHTML = `<span class="opt-tag ${tagCls}">${o.code}・${o.stage}${idx === optIdx ? '（你的選擇）' : ''}</span>${trapHtml}${layerNote}`;
         if (idx === optIdx) {
           b.style.borderColor = o.code === 'D' ? 'rgba(245,195,108,0.9)' : o.code === 'C' ? 'rgba(56,189,248,0.85)' : 'rgba(248,113,113,0.8)';
           b.style.opacity = '1';
@@ -1308,6 +1336,12 @@
       });
 
       const d = { ...opt.d };
+      if (opt.code === 'A' || opt.code === 'B') {
+        Object.keys(d).forEach(k => { if (d[k] < 0) d[k] = Math.round(d[k] * WRONG_SCALE); });
+      } else {
+        // 答對的加分也收斂一點，避免人人滿分、排行榜失去意義（C 圈不收斂）
+        Object.keys(d).forEach(k => { if (k !== 'c' && d[k] > 0) d[k] = Math.round(d[k] * RIGHT_SCALE); });
+      }
       let notes = [];
 
       // 冰山下起心動念加成/反轉
@@ -1404,7 +1438,14 @@
       if (opt.trapTag) { trapPill.textContent = `心法關鍵：${opt.trapTag}`; trapPill.classList.remove('hidden'); }
       else trapPill.classList.add('hidden');
       document.getElementById('fb-emo').textContent = opt.emo;
-      document.getElementById('fb-text').textContent = opt.insight + (notes.length ? ' ｜ ' + notes.join('・') : '');
+      let betterHint = '';
+      if (opt.code === 'A' || opt.code === 'B') {
+        const good = ev.options.find(o => o.code === 'C');
+        if (good) betterHint = `\n\n💡 更好的一步：「${good.text}」\n為什麼：${good.insight}`;
+      }
+      const fbText = document.getElementById('fb-text');
+      fbText.style.whiteSpace = 'pre-line';
+      fbText.textContent = opt.insight + (notes.length ? ' ｜ ' + notes.join('・') : '') + betterHint;
 
       const deltaItems = [
         ['陽', d.yang], ['陰', d.yin], ['C圈', d.c],
@@ -1955,6 +1996,11 @@
       });
 
       document.getElementById('btn-descend').addEventListener('click', startBirthRitual);
+      document.getElementById('btn-rules-ok').addEventListener('click', () => {
+        writeLS('wuyun_v041_rules_seen', true);
+        closeModal('modal-rules');
+        startBirthRitual();
+      });
       document.getElementById('btn-accept-life').addEventListener('click', () => initGame(selectedMode, pendingProfile));
       document.getElementById('btn-next').addEventListener('click', proceedNext);
       document.getElementById('btn-glimmer-ok').addEventListener('click', () => { closeModal('modal-glimmer'); advanceToNextStep(); });
