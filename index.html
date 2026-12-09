@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>五運心理能量遊戲 v0.2｜冰山下的人生抉擇模擬器</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg2: #111827;
+      --card: rgba(17, 24, 39, 0.92);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #f5c36c;
+      --yang: #fb923c;
+      --yin: #38bdf8;
+      --c: #a78bfa;
+      --green: #34d399;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: #0b1120;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(167,139,250,0.16), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(56,189,248,0.14), transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(245,195,108,0.10), transparent 45%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    .hidden { display: none !important; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 16px 14px 48px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #a855f7, #f59e0b);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; color: #fff; flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 700; color: #fff; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-sm {
+      background: rgba(30,41,59,0.9); color: #e2e8f0; border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-sm:active { transform: scale(0.97); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px; margin-bottom: 14px;
+    }
+    .gold-card {
+      background: linear-gradient(135deg, rgba(245,195,108,0.16), rgba(167,139,250,0.12));
+      border: 1px solid rgba(245,195,108,0.55);
+      border-radius: 18px; padding: 18px; margin-bottom: 14px;
+    }
+    .hero-badge {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: rgba(167,139,250,0.16); border: 1px solid rgba(167,139,250,0.4);
+      color: #ddd6fe; font-size: 12px; font-weight: 600; margin-bottom: 10px;
+    }
+    h1 { font-size: 24px; margin: 0 0 10px; line-height: 1.3; color: #fff; }
+    h2 { font-size: 18px; margin: 0 0 8px; line-height: 1.35; color: #fff; }
+    h3 { font-size: 14px; margin: 0 0 8px; color: #e2e8f0; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    .grid-main { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 820px) { .grid-main { grid-template-columns: 1.45fr 1fr; align-items: start; } }
+    .mode-btn {
+      width: 100%; text-align: left; cursor: pointer; border-radius: 16px; padding: 16px;
+      border: 1px solid rgba(167,139,250,0.45);
+      background: linear-gradient(135deg, rgba(99,102,241,0.22), rgba(30,41,59,0.92));
+      color: #fff; transition: transform 0.12s;
+    }
+    .mode-btn.gold {
+      border-color: rgba(245,195,108,0.55);
+      background: linear-gradient(135deg, rgba(245,195,108,0.18), rgba(30,41,59,0.92));
+    }
+    .mode-btn:active { transform: scale(0.98); }
+    .mode-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .mode-desc { font-size: 12px; color: #cbd5e1; }
+    .meter-row { margin-bottom: 10px; }
+    .meter-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .meter-track { height: 9px; border-radius: 999px; background: rgba(148,163,184,0.16); overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill {
+      font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px;
+      background: rgba(30,41,59,0.9); border: 1px solid var(--border); color: #cbd5e1;
+    }
+    .pill.pos { color: #6ee7b7; border-color: rgba(52,211,153,0.4); background: rgba(16,185,129,0.14); }
+    .pill.neg { color: #fca5a5; border-color: rgba(248,113,113,0.4); background: rgba(239,68,68,0.14); }
+    .pill.gold { color: #fde68a; border-color: rgba(245,195,108,0.5); background: rgba(245,195,108,0.16); }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 13px 14px; border-radius: 14px; margin-bottom: 10px;
+      background: rgba(15,23,42,0.86); border: 1px solid rgba(148,163,184,0.24);
+      color: #f8fafc; cursor: pointer; display: block; transition: transform 0.12s, border-color 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: rgba(167,139,250,0.7); background: rgba(30,41,59,0.95); }
+    .opt-btn:active:not(:disabled) { transform: scale(0.99); }
+    .opt-btn.opt-d {
+      background: linear-gradient(135deg, rgba(245,195,108,0.14), rgba(167,139,250,0.10));
+      border-color: rgba(245,195,108,0.55);
+    }
+    .opt-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .opt-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .opt-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+    .tag-a { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .tag-b { background: rgba(251,146,60,0.18); color: #fdba74; }
+    .tag-c { background: rgba(56,189,248,0.18); color: #7dd3fc; }
+    .tag-d { background: rgba(245,195,108,0.24); color: #fde68a; }
+    .opt-text { font-size: 14px; font-weight: 500; color: #f8fafc; }
+    .btn-primary {
+      width: 100%; padding: 13px 18px; border-radius: 14px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
+      font-size: 15px; font-weight: 700;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-breathe {
+      width: 100%; padding: 10px 14px; border-radius: 12px; cursor: pointer;
+      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.45);
+      color: #bae6fd; font-size: 13px; font-weight: 700; margin-top: 8px;
+    }
+    .btn-breathe:disabled { opacity: 0.4; cursor: not-allowed; }
+    .debuff-box {
+      padding: 10px 12px; border-radius: 12px; margin-bottom: 12px;
+      background: rgba(239,68,68,0.12); border: 1px solid rgba(248,113,113,0.38);
+      font-size: 12px; color: #fecaca;
+    }
+    .fb-box {
+      margin-top: 12px; padding: 14px; border-radius: 14px;
+      background: rgba(30,41,59,0.92); border: 1px solid rgba(167,139,250,0.45);
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.82); z-index: 99;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      width: 100%; max-width: 380px; background: #111827; border: 1px solid rgba(56,189,248,0.45);
+      border-radius: 22px; padding: 24px 18px; text-align: center;
+    }
+    .breath-orb {
+      width: 104px; height: 104px; margin: 16px auto; border-radius: 50%;
+      background: radial-gradient(circle, rgba(56,189,248,0.55), rgba(167,139,250,0.18));
+      border: 2px solid rgba(125,211,252,0.7);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 800; color: #e0f2fe;
+      animation: pulse 3s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.92); box-shadow: 0 0 12px rgba(56,189,248,0.25); }
+      50% { transform: scale(1.12); box-shadow: 0 0 32px rgba(56,189,248,0.55); }
+    }
+    .radar-wrap { display: flex; justify-content: center; align-items: center; min-height: 210px; }
+    .step-dots { display: flex; gap: 5px; margin-bottom: 12px; flex-wrap: wrap; }
+    .step-dot {
+      font-size: 11px; padding: 3px 8px; border-radius: 8px;
+      background: rgba(30,41,59,0.9); color: var(--muted); border: 1px solid var(--border);
+    }
+    .step-dot.active { background: rgba(167,139,250,0.22); color: #ede9fe; border-color: #a78bfa; font-weight: 700; }
+    .step-dot.done { background: rgba(52,211,153,0.18); color: #6ee7b7; border-color: rgba(52,211,153,0.45); }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    @media (min-width: 560px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-box {
+      background: rgba(15,23,42,0.85); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; text-align: center;
+    }
+    .disclaimer { font-size: 11px; color: #64748b; text-align: center; margin-top: 16px; }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #052e16; font-weight: 700; font-size: 13px;
+      padding: 10px 18px; border-radius: 999px; z-index: 120;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">五</div>
+        <div>
+          <div class="brand-title">五運心理能量遊戲 v0.2</div>
+          <div class="brand-sub">冰山下的人生抉擇模擬器</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-sound" type="button" class="btn-sm">🔊 音效開</button>
+        <button id="btn-restart-top" type="button" class="btn-sm hidden">↺ 重來</button>
+      </div>
+    </header>
+
+    <!-- INTRO VIEW -->
+    <section id="view-intro">
+      <div class="card">
+        <span class="hero-badge">v0.2 20 題全境擴充版・離線可玩</span>
+        <h1>每一次壓力來敲門，<br/>你會用哪一層意識回應？</h1>
+        <p class="muted" style="margin-bottom:14px;">
+          在身體、家庭、感情、事業、財務五運的交錯考驗中，觀察「陽能量、陰能量、C 圈覺察」如何彼此連動。
+          C 圈達 70 解鎖金色 D 層轉頻，連續覺察觸發「高頻共振」；若長期逃避或壓抑，壞種子則會生出利息反撲。
+        </p>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <button id="btn-start-10" type="button" class="mode-btn">
+            <div class="mode-title">⚡ 標準 10 關試煉（約 4 分鐘）</div>
+            <div class="mode-desc">從 20 題庫依五運平衡抽取兩輪，第 5 關後進入「痛的參解六步驟」觀心暫停點。</div>
+          </button>
+          <button id="btn-start-20" type="button" class="mode-btn gold">
+            <div class="mode-title">🌌 深度 20 關全境模式（約 8 分鐘）</div>
+            <div class="mode-desc">完整歷練 E01–E20 全數 20 題情境，第 5、10、15 關皆觸發深度觀心儀式。</div>
+          </button>
+        </div>
+        <div class="grid-3">
+          <div class="stat-box" style="text-align:left;">
+            <div style="font-size:12px;font-weight:700;color:#fde68a;">✨ D 層轉頻＋高頻共振</div>
+            <div class="muted" style="font-size:11px;margin-top:3px;">C 圈 ≥ 70 解鎖金色轉頻；連選 C/D 達 2 次起每關 C+2 並消債。</div>
+          </div>
+          <div class="stat-box" style="text-align:left;">
+            <div style="font-size:12px;font-weight:700;color:#fca5a5;">⚠️ 壞種子生利息反撲</div>
+            <div class="muted" style="font-size:11px;margin-top:3px;">同類連選逃避／壓抑達 2 次觸發冷戰債、耗竭債或漏電債。</div>
+          </div>
+          <div class="stat-box" style="text-align:left;">
+            <div style="font-size:12px;font-weight:700;color:#7dd3fc;">🫁 深呼吸＋六步驟儀式</div>
+            <div class="muted" style="font-size:11px;margin-top:3px;">每局 3 次停步深呼吸（C+10）與關卡間六步驟觀心，助你穩住頻率。</div>
+          </div>
+        </div>
+      </div>
+      <div class="disclaimer">本遊戲為自我覺察與日常情境決策模擬體驗，非醫療診斷、心理治療、命理改運或財務投資建議。</div>
+    </section>
+
+    <!-- GAME VIEW -->
+    <section id="view-game" class="hidden">
+      <div id="debuff-banner" class="debuff-box hidden"></div>
+      <div class="grid-main">
+        <div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span id="stage-progress" class="pill gold">第 1 / 10 關</span>
+                <span id="stage-fortune" class="pill">身體運</span>
+              </div>
+              <span id="resonance-badge" class="pill pos hidden">⚡ 高頻共振 ×2</span>
+            </div>
+            <h2 id="event-title">載入中…</h2>
+            <p id="event-desc" class="muted" style="color:#cbd5e1;font-size:14px;margin-bottom:14px;"></p>
+            <div id="options-container"></div>
+
+            <div id="feedback-box" class="fb-box hidden">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+                <span id="fb-stage" class="pill gold"></span>
+                <span id="fb-emo" class="muted" style="font-size:12px;"></span>
+              </div>
+              <p id="fb-text" style="font-size:13px;color:#e2e8f0;margin:6px 0 10px;"></p>
+              <div id="fb-deltas" class="pill-row" style="margin-bottom:12px;"></div>
+              <button id="btn-next" type="button" class="btn-primary">進入下一關 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h3>即時能量儀表板</h3>
+            <div class="meter-row">
+              <div class="meter-head"><span>☀️ 陽能量（外在行動）</span><strong id="val-yang" style="color:var(--yang);">50</strong></div>
+              <div class="meter-track"><div id="bar-yang" class="meter-fill" style="width:50%;background:var(--yang);"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-head"><span>🌊 陰能量（內在承載）</span><strong id="val-yin" style="color:var(--yin);">50</strong></div>
+              <div class="meter-track"><div id="bar-yin" class="meter-fill" style="width:50%;background:var(--yin);"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-head"><span>🔮 C 圈覺察（70 解鎖 D 層）</span><strong id="val-c" style="color:var(--c);">50</strong></div>
+              <div class="meter-track"><div id="bar-c" class="meter-fill" style="width:50%;background:var(--c);"></div></div>
+            </div>
+            <button id="btn-breathe" type="button" class="btn-breathe">🫁 停步深呼吸救援（剩 3 次｜C圈 +10）</button>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3 style="margin:0;">五運能量雷達</h3>
+              <span id="val-avg" class="muted">平均 50</span>
+            </div>
+            <div id="live-radar" class="radar-wrap"></div>
+            <div id="fortune-pills" class="pill-row"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE RITUAL VIEW -->
+    <section id="view-pause" class="hidden">
+      <div class="gold-card">
+        <span class="hero-badge" style="color:#fde68a;border-color:rgba(245,195,108,0.5);">🧘 觀心暫停點・痛的參解六步驟</span>
+        <h2>暫停一下，把剛才的波動轉成覺察</h2>
+        <p class="muted" style="margin-bottom:12px;">依序完成六步參解，可回復 C 圈與陰能量，並清除一筆壞種子利息反撲。</p>
+        <div id="pause-steps-bar" class="step-dots"></div>
+        <div id="pause-step-content"></div>
+        <div id="pause-done-box" class="hidden" style="margin-top:14px;">
+          <p id="pause-done-msg" style="color:#fde68a;font-size:14px;font-weight:600;margin-bottom:12px;"></p>
+          <button id="btn-pause-continue" type="button" class="btn-primary">帶著清醒回到旅程 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUMMARY VIEW -->
+    <section id="view-summary" class="hidden">
+      <div class="gold-card">
+        <span class="hero-badge" style="color:#fde68a;">✨ 終局體檢・五運能量與五軸觀心復盤卡</span>
+        <h1 id="end-tier-title" style="color:#fde68a;">評級載入中</h1>
+        <p id="end-tier-desc" style="font-size:14px;color:#e2e8f0;margin-bottom:12px;"></p>
+        <div style="padding:12px 14px;border-radius:12px;background:rgba(15,23,42,0.75);border:1px solid rgba(245,195,108,0.4);">
+          <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:4px;">📌 明天 24 小時微行動處方箋</div>
+          <div id="end-rx" style="font-size:13px;color:#f8fafc;"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="text-align:center;">五運能量雷達</h3>
+          <div id="end-fortune-radar" class="radar-wrap"></div>
+        </div>
+        <div class="card">
+          <h3 style="text-align:center;">五軸實踐雷達（品質・珍惜・累積・落地・體運）</h3>
+          <div id="end-axis-radar" class="radar-wrap"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>抉擇分佈與核心指標</h3>
+        <div id="end-stats-grid" class="stat-grid"></div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <button id="btn-copy-report" type="button" class="btn-sm" style="flex:1;padding:12px;font-size:14px;">📋 複製復盤卡文字</button>
+          <button id="btn-play-again" type="button" class="btn-primary" style="flex:1;">再玩一局</button>
+        </div>
+      </div>
+      <div class="disclaimer">本遊戲為自我覺察與日常情境決策模擬體驗，非醫療診斷、心理治療、命理改運或財務投資建議。</div>
+    </section>
+  </div>
+
+  <!-- BREATHE MODAL -->
+  <div id="modal-breathe" class="modal-bg hidden">
+    <div class="modal">
+      <h2 style="color:#bae6fd;">停步深呼吸救援</h2>
+      <p id="breath-guide" class="muted" style="margin:6px 0;">慢慢吸氣 3 秒，把注意力帶回胸口…</p>
+      <div id="breath-timer" class="breath-orb">3</div>
+      <button id="btn-breath-done" type="button" class="btn-primary hidden">完成深呼吸（C 圈 +10）</button>
+    </div>
+  </div>
+
+  <div id="copy-toast" class="toast hidden">✅ 已複製復盤卡文字</div>
+
+  <script>
+    const AudioFX = (() => {
+      let ctx = null;
+      let enabled = true;
+      function ensure() {
+        try {
+          if (!enabled) return null;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!ctx) ctx = new AC();
+          if (ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        } catch (e) { return null; }
+      }
+      function tone(freq, dur, type, vol) {
+        const c = ensure();
+        if (!c) return;
+        try {
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, c.currentTime);
+          g.gain.setValueAtTime(vol || 0.08, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+          osc.connect(g); g.connect(c.destination);
+          osc.start(); osc.stop(c.currentTime + dur);
+        } catch (e) {}
+      }
+      return {
+        click: () => tone(520, 0.08, 'sine', 0.05),
+        good: () => { tone(528, 0.22, 'sine', 0.08); setTimeout(() => tone(660, 0.28, 'sine', 0.07), 90); },
+        gold: () => { tone(528, 0.25, 'triangle', 0.08); setTimeout(() => tone(660, 0.25, 'triangle', 0.08), 80); setTimeout(() => tone(792, 0.4, 'sine', 0.09), 170); },
+        bad: () => tone(210, 0.24, 'sawtooth', 0.05),
+        bowl: () => { tone(256, 1.2, 'sine', 0.09); tone(512, 0.9, 'sine', 0.04); },
+        toggle: () => { enabled = !enabled; return enabled; }
+      };
+    })();
+
+    const EVENTS = [
+      {
+        id: 'E01', fortune: '身體', title: '深夜 11:45 的手機黑洞',
+        desc: '忙完一整天終於躺上床，明明答應自己子時前入睡、明天要早起運動，但手指忍不住打開短影音，心想今天這麼累放鬆一下沒關係吧。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'繼續滑到凌晨 1 點，用爽感麻痺疲勞', cReq:0, emo:'樂樂(失衡)↑・驚驚↑', d:{yang:-4,yin:-12,c:-8,career:-5,wealth:0,love:0,family:0,body:-14}, insight:'樂樂的盲點：把好種子消耗在螢幕裡，透支陰能量，隔天意志力更弱。' },
+          { code:'B', stage:'忍受／壓抑', text:'硬把手機摔遠，滿腦子罵自己沒自制力，翻來覆去睡不著', cReq:0, emo:'怒怒(對己)↑・驚驚↑', d:{yang:2,yin:-6,c:-3,career:0,wealth:0,love:0,family:0,body:-6}, insight:'自制力不是壓抑批判；帶著怨氣硬撐仍停在 B 圈內耗。' },
+          { code:'C', stage:'接受／穿越', text:'承認自己此刻想逃避疲勞，把手機放到房門外，做 3 次深吐氣關燈睡覺', cReq:35, emo:'平靜(悅)↑', d:{yang:6,yin:12,c:8,career:4,wealth:0,love:0,family:0,body:14}, insight:'體運是五運起點，把靜心留白還給自己，陰能量才能回補。' },
+          { code:'D', stage:'享受／轉頻', text:'微笑感謝大腦今天努力運轉，把手機放客廳充電，做三分鐘伸展與感恩回放，把早睡當成最奢華的充電儀式', cReq:70, emo:'平靜(悅)↑・感恩↑', d:{yang:12,yin:16,c:14,career:6,wealth:4,love:4,family:4,body:20}, insight:'從「克制不滑手機」升級為「真心享受修復時光」，順應子時養陰規律，隔天精神清明穩健。' }
+        ]
+      },
+      {
+        id: 'E02', fortune: '家庭', title: '週五晚上的情緒勒索簡訊',
+        desc: '你這週剛替家裡扛下一筆開銷，週五晚上 9 點累到剛坐下，最親近的家人突然傳訊抱怨你只顧著忙自己的事、根本不在乎這個家。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'立刻把帳單明細與這週付出全甩回去反駁「我哪裡不在乎？」', cReq:0, emo:'怒怒(暴躁)↑', d:{yang:-2,yin:-14,c:-10,career:0,wealth:0,love:0,family:-14,body:-6}, insight:'郵差效應：家是講愛不是講道理的地方，贏了爭辯卻種下撕裂種子。' },
+          { code:'B', stage:'忍受／壓抑', text:'把委屈全吞下去立刻道歉，硬擠出明天行程陪對方，心裡超不甘願', cReq:0, emo:'憂憂(委屈)↑', d:{yang:-4,yin:-10,c:-4,career:0,wealth:0,love:0,family:-4,body:-10}, insight:'帶著犧牲與委屈的付出會種下更多壞種子，陰能量悄悄漏電。' },
+          { code:'C', stage:'接受／穿越', text:'放下手機深呼吸 10 分鐘，等心跳穩了誠實回覆「我這週很累，但我聽見你在意我，明早一起吃早餐聊聊」', cReq:35, emo:'覺察↑・平靜↑', d:{yang:6,yin:14,c:10,career:0,wealth:0,love:5,family:15,body:0}, insight:'先受自己的情緒、再接納對方背後的渴望；家修好了，五運底盤就穩了。' },
+          { code:'D', stage:'享受／轉頻', text:'溫柔看穿抱怨背後藏著的孤單，笑著回通溫暖短電關心近況，同時清楚約定週末陪伴與各自負責的界線', cReq:70, emo:'慈悲↑・平靜(悅)↑', d:{yang:12,yin:18,c:15,career:4,wealth:6,love:6,family:22,body:6}, insight:'跳出「付出卻委屈」的劇本，聽懂情緒底層的愛與不安，既給溫暖又守界線。' }
+        ]
+      },
+      {
+        id: 'E03', fortune: '事業', title: '為了成交，要不要誇大包裝？',
+        desc: '這個月業績卡關，眼看一個大客戶快成交，對方突然問你一個你沒把握的專業細節。旁邊夥伴暗中使眼色，暗示你先美化一下把單簽下來再說。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'順勢把 30% 的把握包裝成 100%，先拿下業績與面子再說', cReq:0, emo:'驚驚(怕露餡)↑・樂樂↑', d:{yang:-6,yin:-12,c:-10,career:-12,wealth:-8,love:0,family:0,body:0}, insight:'追名之陰影：用多少虛假包裝，未來就會招來多少批評與不信任。' },
+          { code:'B', stage:'忍受／壓抑', text:'支支吾吾含糊帶過，心裡充滿自我否定，覺得自己不夠專業乾脆放棄這單', cReq:0, emo:'憂憂(自卑)↑・驚驚↑', d:{yang:-10,yin:-4,c:-4,career:-8,wealth:-6,love:0,family:0,body:0}, insight:'把不足當成羞愧是陰影效應；退縮會讓陽能量萎縮。' },
+          { code:'C', stage:'接受／穿越', text:'坦誠說「這塊細節我今晚查證清楚明天給您完整報告」，不包裝不違心', cReq:35, emo:'勇氣(剛脈)↑・平靜↑', d:{yang:14,yin:8,c:10,career:15,wealth:6,love:0,family:0,body:0}, insight:'事業屬陽，誠信是語言力量的根基；心口合一反而種下長遠信任種子。' },
+          { code:'D', stage:'享受／轉頻', text:'坦然微笑說明確定強項與待查細節，主動整理透明比較表供評估，把「只給真話」活成最安心的招牌', cReq:70, emo:'勇氣(剛脈)↑・坦蕩↑', d:{yang:14,yin:16,c:14,career:22,wealth:8,love:4,family:4,body:4}, insight:'把誠信內化為經營底氣，不靠誇大換短利，真誠透明自然贏得深度長遠合作。' }
+        ]
+      },
+      {
+        id: 'E04', fortune: '財務', title: '熟人遞來的「躺賺」高報酬機會',
+        desc: '看著戶頭起伏不定的現金流你有點焦慮。熟人神秘兮兮拉你進一個號稱不用做事、每月穩拿高息的投資群，還說名額只留給自己人。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'想靠這筆快速翻身，把預備金甚至借來的錢投進去搏一把', cReq:0, emo:'樂樂(貪)↑・驚驚↑', d:{yang:-10,yin:-14,c:-12,career:-8,wealth:-18,love:0,family:0,body:0}, insight:'不做事就想賺錢是在吃老本與福報，德不配位會把財運拖進劫難。' },
+          { code:'B', stage:'忍受／壓抑', text:'直覺怪怪的但怕傷感情，勉強拿一筆小錢捧場並每天提心吊膽盯盤', cReq:0, emo:'驚驚(焦慮)↑・厭厭↑', d:{yang:-4,yin:-8,c:-5,career:0,wealth:-8,love:0,family:0,body:-6}, insight:'管不住界線與人情面子，讓自己持續在恐懼頻率裡漏電。' },
+          { code:'C', stage:'接受／穿越', text:'禮貌但堅定拒絕，轉而靜心盤點收支與本業服務品質，踏實創造價值', cReq:35, emo:'厭厭(清晰取捨)↑・平靜↑', d:{yang:8,yin:12,c:9,career:6,wealth:14,love:0,family:0,body:0}, insight:'錢屬陰，靠悟性與承載力留住；先給出真實價值，豐盛才會自然回流。' },
+          { code:'D', stage:'享受／轉頻', text:'微笑感謝對方好意並清楚婉拒，順勢回顧自己踏實累積的專業與配置，真心享受一步一腳印賺安心錢的踏實感', cReq:70, emo:'清明↑・富足(悅)↑', d:{yang:12,yin:16,c:15,career:6,wealth:20,love:4,family:6,body:4}, insight:'看穿貪念與捷徑背後的陷阱，不為錯過暴利焦慮；穩健創造價值，心定自然守財聚財。' }
+        ]
+      },
+      {
+        id: 'E05', fortune: '感情', title: '伴侶一直碎念你的生活習慣',
+        desc: '你剛加完班回到家，伴侶看到你隨手亂放的東西立刻開始碎念「講過幾百次都講不聽，你根本沒把我放在心上」。你滿肚子火快壓不住。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'當場爆氣回嗆「你才一直在控制我！」，直接摔門冷戰', cReq:0, emo:'怒怒(暴躁)↑', d:{yang:-4,yin:-14,c:-10,career:0,wealth:0,love:-15,family:-6,body:0}, insight:'控制贏了眼前卻種下未來輸的種子；關係撕裂會同步拉低財運與事業。' },
+          { code:'B', stage:'忍受／壓抑', text:'心裡翻白眼想著「隨便你念」，表面敷衍點頭但心門徹底關上', cReq:0, emo:'厭厭(分別心)↑・憂憂↑', d:{yang:-6,yin:-10,c:-6,career:0,wealth:0,love:-12,family:0,body:-4}, insight:'從硬扛轉成冷漠防禦，會把關係推向疏離期與死亡期。' },
+          { code:'C', stage:'接受／穿越', text:'讓情緒烏雲飄過 30 秒，看見碎念背後是渴望被重視，溫和說「我剛下班腦袋當機，你今天是不是也很累？」', cReq:35, emo:'覺察↑・平靜↑', d:{yang:6,yin:14,c:12,career:0,wealth:0,love:16,family:6,body:0}, insight:'伴侶是最靠近的鏡子；創造法則三——真正接受對方，排斥的張力就會鬆開。' },
+          { code:'D', stage:'享受／轉頻', text:'把碎念翻譯成「他在乎共同的家」，笑著抱他感謝提醒，順手歸位並一起設計順手收納動線', cReq:70, emo:'樂樂(陽面)↑・愛意↑', d:{yang:12,yin:18,c:14,career:4,wealth:4,love:22,family:8,body:4}, insight:'把生活摩擦轉頻為雙向理解的契機，用愛與幽默接住對方在意的事，關係與家同步升溫。' }
+        ]
+      },
+      {
+        id: 'E06', fortune: '身體', title: '身體亮紅燈，卻還想衝滿分表現',
+        desc: '連續兩週高強度工作加熬夜，今天起床喉嚨微痛、肩頸僵硬發麻。但行事曆排滿會議與目標，你心想撐過去就贏了。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'狂灌兩杯黑咖啡硬撐到底，晚上繼續加班到半夜，把身體警訊當雜音', cReq:0, emo:'驚驚(怕落後)↑・怒怒↑', d:{yang:-6,yin:-14,c:-8,career:-4,wealth:0,love:0,family:0,body:-16}, insight:'只會做(陽)不會受(陰)，最後身體會用大病逼你被動吃苦。' },
+          { code:'B', stage:'忍受／壓抑', text:'乾脆全部放生躺在床上滑手機一整天，一邊滑一邊瘋狂自責沒產值', cReq:0, emo:'憂憂(無力)↑・樂樂(逃避)↑', d:{yang:-10,yin:-6,c:-6,career:-8,wealth:0,love:0,family:0,body:-6}, insight:'休息時若 B 圈還在批判自己，根本沒有真正補到陰能量。' },
+          { code:'C', stage:'接受／穿越', text:'主動調整非緊急行程、溫和溝通順延，中午安心補眠 30 分鐘並曬太陽 15 分鐘', cReq:35, emo:'平靜↑・樂樂(正向)↑', d:{yang:4,yin:14,c:10,career:0,wealth:4,love:0,family:0,body:16}, insight:'照顧身體不是偷懶，而是陰陽平衡與配得感的實踐；有底盤才能走遠。' },
+          { code:'D', stage:'享受／轉頻', text:'聽見身體的善意呼喚，果斷放下完美主義，優雅協調交棒並安心休養，感謝身體提早煞車', cReq:70, emo:'平靜(悅)↑・感恩↑', d:{yang:10,yin:18,c:15,career:6,wealth:4,love:4,family:6,body:22}, insight:'把身體警訊視為最忠實的護航夥伴，懂得停下來也是高階實力。' }
+        ]
+      },
+      {
+        id: 'E07', fortune: '家庭', title: '長輩把親人的爛攤子推給你扛',
+        desc: '家族聚餐時，長輩嘆氣說某位親人欠債又生活混亂，眼神看著你暗示你能力較好應該多幫家裡分擔一點。你瞬間覺得好沉重。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'怕被說不孝或沒擔當，硬著頭皮一口答應幫對方還錢收拾殘局', cReq:0, emo:'憂憂(委屈)↑・驚驚↑', d:{yang:-4,yin:-12,c:-8,career:0,wealth:-14,love:0,family:-6,body:0}, insight:'濟世 vs. 渡人：替別人背功課看似好人，實則剝奪對方成長也透支自己底盤。' },
+          { code:'B', stage:'忍受／壓抑', text:'當場情緒爆發數落長輩偏心、親人不爭氣，飯桌氣氛瞬間冰凍', cReq:0, emo:'怒怒(失衡)↑・厭厭↑', d:{yang:-2,yin:-12,c:-10,career:0,wealth:0,love:0,family:-15,body:-5}, insight:'排斥與評斷家人會讓陰能量受損；跟郵差吵架無法真正化解舊心結。' },
+          { code:'C', stage:'接受／穿越', text:'先同理長輩的擔憂，同時溫和而堅定守住財務界線，改以陪伴討論而非代扛收尾', cReq:35, emo:'勇氣(剛脈)↑・覺察↑', d:{yang:10,yin:12,c:10,career:0,wealth:8,love:0,family:14,body:0}, insight:'外圓內方：承接長輩的情緒但不替他人背功課，才是真正有智慧的愛。' },
+          { code:'D', stage:'享受／轉頻', text:'平靜感謝長輩的信任，溫柔表明「不代扛後果才是真正的愛」，改提供理財整理資源與情緒支持', cReq:70, emo:'勇氣(剛脈)↑・慈悲↑', d:{yang:14,yin:16,c:16,career:4,wealth:8,love:4,family:20,body:6}, insight:'跳脫「幫扛才叫孝順」的迴圈，用有智慧的愛立下界線，讓家族回到各自負責的平衡。' }
+        ]
+      },
+      {
+        id: 'E08', fortune: '事業', title: '團隊合作時，夥伴一直拖延敷衍',
+        desc: '你花很多心力規劃專案也多次提醒進度，但截止前一天關鍵夥伴依然已讀慢回、品質敷衍。你心想早知道自己做還比較快。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'氣到把全部工作搶回來熬夜自己做完，心裡暗罵大家都不靠譜', cReq:0, emo:'怒怒↑・厭厭(分別心)↑', d:{yang:-4,yin:-12,c:-8,career:-8,wealth:0,love:0,family:0,body:-12}, insight:'追權之陰影：用控制與代做換短期進度，會讓團隊失去承擔力，你也越做越孤單。' },
+          { code:'B', stage:'忍受／壓抑', text:'在群組發一段陰陽怪氣的「沒關係大家都很忙」貼文，期待對方自己愧疚', cReq:0, emo:'厭厭↑・憂憂↑', d:{yang:-6,yin:-10,c:-9,career:-12,wealth:0,love:-4,family:0,body:0}, insight:'陰性控制比直接發火更傷磁場；發出的分裂種子一定會回到團隊身上。' },
+          { code:'C', stage:'接受／穿越', text:'先反求諸己看自己是否太急，接著一對一平靜問對方卡在哪裡並說清標準與底線', cReq:35, emo:'覺察↑・平靜↑', d:{yang:12,yin:10,c:10,career:16,wealth:0,love:0,family:4,body:0}, insight:'把權力轉化為愛：用感召與清晰標準代替控制，才是能走遠的領導能量。' },
+          { code:'D', stage:'享受／轉頻', text:'把延誤當成檢視流程的訊號，不帶指責地與夥伴釐清卡點並重組檢核節奏，既保品質也幫對方長出責任感', cReq:70, emo:'從容↑・覺察↑', d:{yang:16,yin:14,c:14,career:20,wealth:6,love:4,family:4,body:6}, insight:'從抱怨隊友躍升為優化系統的領導者，透過穩定機制把危機轉成團隊升級契機。' }
+        ]
+      },
+      {
+        id: 'E09', fortune: '財務', title: '意外大額支出引發的不配得感',
+        desc: '車子突然故障要修一筆錢，加上這個月是收入小月。打開帳本瞬間心慌，連原本想好好吃頓健康餐的念頭都掐掉，覺得自己不配過得舒服。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'乾脆關掉帳本不想面對，晚上靠網購衝動消費買小東西安慰自己', cReq:0, emo:'驚驚(恐懼)↑・樂樂(補償)↑', d:{yang:-8,yin:-12,c:-10,career:0,wealth:-16,love:0,family:0,body:-4}, insight:'逃避痛苦會讓缺口生利息；匱乏底層下的補償消費只會加重內耗。' },
+          { code:'B', stage:'忍受／壓抑', text:'進入極端焦慮模式，對自己和身邊人都計較苛刻，連一杯熱茶都覺得浪費', cReq:0, emo:'驚驚(匱乏)↑・憂憂↑', d:{yang:-4,yin:-10,c:-6,career:0,wealth:-6,love:-8,family:0,body:0}, insight:'宇宙只回應你的頻率：越活在「我不配、我很窮」的頻率，越推開豐盛。' },
+          { code:'C', stage:'接受／穿越', text:'先流動心慌，冷靜盤點現金流與還款節奏，寫下 5 件當下豐盛並在不亂花錢下用心照顧自己', cReq:35, emo:'平靜↑・樂樂(悅)↑', d:{yang:8,yin:14,c:12,career:0,wealth:15,love:0,family:0,body:6}, insight:'創造法則四：看見事件教會你謹慎盤點資源，從匱乏轉頻到豐盛，財運才會鬆開。' },
+          { code:'D', stage:'享受／轉頻', text:'微笑感謝車子替自己擋下風險，也感謝帳戶早有餘裕支付；照常吃頓營養餐，以富足與創造力迎接下個月', cReq:70, emo:'感恩↑・豐盛(悅)↑', d:{yang:14,yin:16,c:15,career:6,wealth:20,love:4,family:4,body:8}, insight:'將破財重新詮釋為金錢發揮了保護與支持的功能，穩住配得感反而更有能量開拓新流。' }
+        ]
+      },
+      {
+        id: 'E10', fortune: '感情', title: '脆弱想被接住，對方卻只顧著講道理',
+        desc: '經歷一整週高壓，你難得向伴侶坦露迷茫與低落，對方卻立刻開啟說教模式「我早就說過你應該怎麼做」。你瞬間覺得不被理解、孤單到極點。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'覺得跟講道理的人沒什麼好說，冷臉結束對話，決定以後再也不分享心事', cReq:0, emo:'怒怒↑・憂憂(孤立)↑', d:{yang:-4,yin:-12,c:-10,career:0,wealth:0,love:-15,family:0,body:-6}, insight:'受傷後切斷連結是在保護怕被遺棄的陰影，卻也讓親密越推越遠。' },
+          { code:'B', stage:'忍受／壓抑', text:'硬擠出微笑說「你說得對是我太玻璃心」，把真正想哭的情緒壓回心底', cReq:0, emo:'憂憂(壓抑)↑', d:{yang:-6,yin:-12,c:-6,career:0,wealth:0,love:-8,family:0,body:-10}, insight:'壓抑憂憂會形成陰影；為了不被否定而委屈自己，無法換來真正親密。' },
+          { code:'C', stage:'接受／穿越', text:'先接住自己的脆弱，溫和清楚地說「我知道你擔心我才給建議，但我今天太累，現在只需要你抱抱我」', cReq:35, emo:'覺察↑・平靜(悅)↑', d:{yang:10,yin:14,c:12,career:0,wealth:0,love:18,family:6,body:0}, insight:'受的四部曲：先允許自己脆弱、誠實說出正向需求而不攻擊對方，關係就走向合一。' },
+          { code:'D', stage:'享受／轉頻', text:'溫柔笑看「講道理是對方笨拙想保護我的方式」，牽起手說「謝謝你想幫我解決，現在先抱我五分鐘就好」', cReq:70, emo:'覺察↑・平靜(悅)↑', d:{yang:12,yin:18,c:15,career:4,wealth:4,love:22,family:6,body:6}, insight:'看見伴侶笨拙背後的心意，大方溫柔表達真實需求，脆弱反而成了拉近心距離的橋樑。' }
+        ]
+      },
+      {
+        id: 'E11', fortune: '身體', title: '破曉第 18 天的雨中拉扯',
+        desc: '40 天破曉打拳挑戰來到第 18 天。清晨五點半窗外大雨滂沱、小腿與肩膀還殘留昨天痠痛，手機跳出夥伴已陸續打卡的通知，你在放棄、硬撐與誠實調整間拉扯。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'直接按掉鬧鐘並把群組設成靜音，心想「雨這麼大本來就不能練，明天再補」，結果翻來覆去也沒睡好', cReq:0, emo:'厭厭(逃避)↑', d:{yang:-8,yin:-12,c:-10,career:-4,wealth:0,love:0,family:0,body:-16}, insight:'遇到阻力立刻逃避並合理化藉口，中斷行動不只讓陽能量漏氣，愧疚感更會偷走自我信任。' },
+          { code:'B', stage:'忍受／壓抑', text:'怕在夥伴面前沒面子，忍著不適吞下怨氣，硬套雨衣衝出門照原強度狂打，只求拍張照交差', cReq:0, emo:'怒怒(對己)↑', d:{yang:-4,yin:-10,c:-6,career:0,wealth:0,love:-2,family:-2,body:-12}, insight:'為了面子無視身體訊號硬扛，是「忍受／壓抑」的單打獨鬥，反而加重實體容器損耗。' },
+          { code:'C', stage:'接受／穿越', text:'承認今天真的累了，在群組老實說痠痛並請教雨天室內替代動作，改做 15 分鐘核心伸展並如實打卡', cReq:35, emo:'勇氣(剛脈)↑', d:{yang:10,yin:10,c:10,career:2,wealth:0,love:0,family:0,body:16}, insight:'放下孤軍奮戰、主動求助調整，接住自己的極限才能把陽能量走成長久節奏。' },
+          { code:'D', stage:'享受／轉頻', text:'笑看大雨是節奏校準考題，泡杯溫水打一趟慢版放鬆拳，並分享「痠痛日降階續跑」心得陪卡關夥伴穩住陣腳', cReq:70, emo:'平靜(悅)↑', d:{yang:14,yin:16,c:14,career:6,wealth:0,love:4,family:0,body:20}, insight:'把阻礙讀成調整配速的禮物，先穩住實體容器再點亮同頻夥伴，讓自律化為流動的愛。' }
+        ]
+      },
+      {
+        id: 'E12', fortune: '身體', title: '停不下來的「假忙碌」夜班車',
+        desc: '這兩週白天行事曆塞滿雜事看似超努力，晚上十一點卻自動點宵夜配短影音滑到凌晨兩點。你心裡清楚，有一件真正關鍵的人生決定被壓在清單最底層不敢碰。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'告訴自己「白天這麼操晚上放縱很合理」，多點一份炸物滑到眼皮打架，明天再把行事曆塞更滿', cReq:0, emo:'樂樂(失衡)↑', d:{yang:-10,yin:-14,c:-12,career:-6,wealth:-4,love:0,family:0,body:-18}, insight:'用短影音與假忙碌麻痺焦慮，在「不明白的苦」裡越轉越快，透支身體容器與事業專注。' },
+          { code:'B', stage:'忍受／壓抑', text:'隔天滿懷自責發誓戒宵夜戒手機，靠意志力硬撐不碰娛樂，卻依舊把關鍵決定往後推，肩頸緊繃發硬', cReq:0, emo:'憂憂(自責)↑', d:{yang:-6,yin:-8,c:-5,career:-4,wealth:0,love:0,family:-2,body:-10}, insight:'只靠高壓克制表面行為而不看懂背後逃避真相，硬忍換來的自律往往撐不過三天。' },
+          { code:'C', stage:'接受／穿越', text:'晚上十點把手機放客廳充電，泡杯無糖熱茶誠實寫下「我現在到底在怕什麼」，並排定明早 30 分鐘起手式', cReq:35, emo:'覺察↑', d:{yang:8,yin:12,c:12,career:4,wealth:0,love:0,family:0,body:15}, insight:'從 C 圈視角看穿「忙碌上癮」背後的逃避機制，願意直視恐懼時內耗就開始轉向可控行動。' },
+          { code:'D', stage:'享受／轉頻', text:'感謝身體用疲倦敲響警鐘，果斷刪掉三個沒價值雜事行程，早睡養神並心甘情願去吃「主動向上的苦」', cReq:70, emo:'勇氣(剛脈)↑', d:{yang:16,yin:15,c:15,career:8,wealth:4,love:0,family:0,body:22}, insight:'分清「不明白的苦」與「主動吃向上的苦」，主動為人生減法，身體與事業動能同步起飛。' }
+        ]
+      },
+      {
+        id: 'E13', fortune: '家庭', title: '餐桌上的陳年舊帳與三道菜',
+        desc: '週末回家吃飯，只因順手多買一箱水果，長輩又唸「亂花錢講不聽」。瞬間累積十幾年不被肯定的委屈全湧上來，你胸口一緊差點拍桌翻舊帳。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'情緒炸開把多年覺得不公平的事連珠炮全倒出來，大吵一架甩門離開，心想「以後少回來」', cReq:0, emo:'怒怒(暴躁)↑', d:{yang:-6,yin:-14,c:-10,career:0,wealth:0,love:-4,family:-18,body:-4}, insight:'用「聒噪」爆發與切割逃離對抗不被理解的痛，卻在根本之基劃開更深裂痕。' },
+          { code:'B', stage:'忍受／壓抑', text:'硬把火氣吞回肚子低頭悶聲扒飯，假裝沒事洗完碗回房滑手機，心裡卻越想越委屈覺得自己像外人', cReq:0, emo:'憂憂(委屈)↑', d:{yang:-8,yin:-12,c:-7,career:0,wealth:0,love:-2,family:-12,body:-6}, insight:'習慣性「內吞」委屈換表面和平，沒說出口的悶氣會在身心累積內耗，拉遠家人距離。' },
+          { code:'C', stage:'接受／穿越', text:'深呼吸三次降火氣，看懂長輩碎唸背後是擔心你辛苦；飯後平靜說「買水果是想讓你們吃好一點，被唸我有點難過」', cReq:35, emo:'覺察↑', d:{yang:6,yin:12,c:10,career:0,wealth:0,love:2,family:16,body:2}, insight:'跳脫「內吞」與「聒噪」兩極端，不指責只如實表達委屈與初衷，為家庭能量打開出口。' },
+          { code:'D', stage:'享受／轉頻', text:'笑著切水果端過去，端出「三道菜」：「對不起剛剛臉色不好，謝謝你們撐起這個家，我很愛你們，希望你們對自己好一點」', cReq:70, emo:'樂樂(陽面)↑', d:{yang:12,yin:18,c:14,career:4,wealth:0,love:6,family:22,body:4}, insight:'看穿刀子嘴背後的愛，用「道歉、道愛、道謝」三道菜把陳年委屈補說成連結，穩固根本之基。' }
+        ]
+      },
+      {
+        id: 'E14', fortune: '家庭', title: '「我是為你好」的隱形標籤機',
+        desc: '看到家裡孩子或年輕家人考前還在慢悠悠聽音樂，焦慮之火瞬間點燃，腦中跳出「就是這麼散漫才沒出息」的標籤，嘴邊已衝出「我都是為你好」。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'直接把「我是為你好」連同責罵砸過去，逼對方照你的時間表立刻改正，對方摔門反彈後你也氣到睡不著', cReq:0, emo:'怒怒(控制)↑', d:{yang:-4,yin:-12,c:-12,career:0,wealth:0,love:-4,family:-16,body:-4}, insight:'用貼標籤與控制宣洩失控感，把焦慮包裝成「為你好」，只會把親情推向對立面。' },
+          { code:'B', stage:'忍受／壓抑', text:'硬忍不罵出聲，卻在客廳重重嘆氣摔杯子，心裡默念「算了吃虧是你自己的事」，整個家陷入低氣壓', cReq:0, emo:'厭厭(冷暴力)↑', d:{yang:-6,yin:-10,c:-6,career:0,wealth:0,love:0,family:-10,body:-4}, insight:'嘴上忍住不說、肢體寫滿嫌棄與冷暴力，標籤並未撕掉，只會持續消耗家的溫度。' },
+          { code:'C', stage:'接受／穿越', text:'話出口前一秒踩煞車，回房問自己「這是不是我對自己遺憾的投射？」平復後只問對方「需要幫忙再叫我」', cReq:35, emo:'覺察↑', d:{yang:8,yin:14,c:12,career:0,wealth:0,love:2,family:17,body:2}, insight:'看見「期待他人是對自己期待失敗的投射」，先把焦慮收回自己身上，對方才會長出責任感。' },
+          { code:'D', stage:'享受／轉頻', text:'撕掉散漫標籤，看見對方在用音樂減壓，端杯溫牛奶陪聊五分鐘分享自己當年糗事，把選擇權完整還給對方', cReq:70, emo:'平靜(悅)↑', d:{yang:12,yin:16,c:16,career:4,wealth:0,love:6,family:20,body:0}, insight:'在差點控制的瞬間轉頻為欣賞與信任，家從審判場變回能自在成長的港灣。' }
+        ]
+      },
+      {
+        id: 'E15', fortune: '感情', title: '嘴上說「沒關係」的扣分帳本',
+        desc: '提前交代伴侶下班順路領重要包裹，對方滿口答應卻忙到忘記。你嘴角擠出微笑說「沒關係啦」，心裡那本隱形帳本卻已重重劃下一筆大叉叉。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'當場臉色垮掉把過去半年對方忘東忘西的事全翻出來算總帳，貼上「你心裡根本沒有我」標籤吵到半夜', cReq:0, emo:'怒怒(顯性怪罪)↑', d:{yang:-6,yin:-14,c:-10,career:0,wealth:0,love:-16,family:-4,body:-2}, insight:'從小失誤無限上綱到「不愛我」，屬顯性怪罪；用情緒炸彈逼認錯只會激起防衛。' },
+          { code:'B', stage:'忍受／壓抑', text:'嘴上大度說「真的沒關係明天我自己領」，整個晚上卻回話冷冰冰、把碗洗很大聲，暗自期待對方發現你生氣', cReq:0, emo:'驚驚(隱性怪罪)↑', d:{yang:-4,yin:-11,c:-8,career:0,wealth:0,love:-14,family:-2,body:-2}, insight:'口是心非、默默扣分與冷戰是最傷感情的「隱性怪罪」，只會讓關係在猜忌中冷掉。' },
+          { code:'C', stage:'接受／穿越', text:'察覺正要扣分立刻喊停，把事實與腦補分開，坦白說「我有點失落因為包裹我很在意，明天我們怎麼安排領？」', cReq:35, emo:'勇氣(剛脈)↑', d:{yang:10,yin:12,c:10,career:0,wealth:0,love:16,family:2,body:0}, insight:'跳脫顯性與隱性怪罪並做好課題分離——健忘不等於不在乎，用誠實取代冷戰。' },
+          { code:'D', stage:'享受／轉頻', text:'從共業觀看見自己也沒設共同提醒，笑拍對方說「今天忙翻辛苦了，下次開共用行事曆，現在先去吃熱湯麵吧！」', cReq:70, emo:'樂樂(陽面)↑', d:{yang:12,yin:16,c:14,career:4,wealth:0,love:20,family:6,body:0}, insight:'看懂關係裡的共業觀，把小失誤轉成一起升級默契的契機，陰陽之鏡回映出更深安心。' }
+        ]
+      },
+      {
+        id: 'E16', fortune: '感情', title: '「誰才是對的」僵局修心場',
+        desc: '討論年度旅遊預算與儲蓄規劃，你想多留現金當安全感，伴侶想住好一點犒賞彼此。兩邊越講越衝，眼看約會就要變成證明誰對誰錯的辯論大賽。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'勝負欲上來拉開試算表一條條反駁對方邏輯漏洞，逼到對方啞口無言承認錯誤，贏了道理卻把氣氛搞砸', cReq:0, emo:'怒怒(爭輸贏)↑', d:{yang:-4,yin:-14,c:-12,career:0,wealth:-4,love:-18,family:-4,body:0}, insight:'執著「我一定是對的」，贏了道理輸了善緣，對立能量不只傷感情也卡死財務共識。' },
+          { code:'B', stage:'忍受／壓抑', text:'怕吵下去難收尾悶著頭說「好啦都照你的辦」，心裡滿肚子不甘心，暗自決定以後金錢各管各的不再多說', cReq:0, emo:'厭厭(築牆)↑', d:{yang:-8,yin:-10,c:-6,career:0,wealth:-6,love:-12,family:0,body:-2}, insight:'假性退讓配心裡築牆看似避開衝突，實則埋下疏離種子，久之連真心話都不敢說。' },
+          { code:'C', stage:'接受／穿越', text:'心裡默念「我不一定對」，主動喊停五分鐘倒兩杯水，先確認彼此都在乎這個家，各自說出需求找折衷方案', cReq:35, emo:'覺察↑', d:{yang:10,yin:12,c:12,career:0,wealth:4,love:17,family:2,body:0}, insight:'用「我不一定對」鬆開執念，放下輸贏心，原本的價值觀碰撞就成了加深理解的橋樑。' },
+          { code:'D', stage:'享受／轉頻', text:'帶著「只結善緣、喜歡的不要那麼喜歡」的鬆弛感笑說「一個顧安全一個顧體驗剛好互補」，一起設計精選兩晚好飯店＋探店玩法', cReq:70, emo:'平靜(悅)↑', d:{yang:14,yin:18,c:16,career:0,wealth:8,love:22,family:6,body:0}, insight:'實踐「藉事練心三座右銘」，將執念轉頻為欣賞互補性，打開感情與財務雙贏格局。' }
+        ]
+      },
+      {
+        id: 'E17', fortune: '事業', title: '被搶功還被當眾吐槽，這口氣吞得下嗎？',
+        desc: '跨部門提案會上，合作對象搶先發表你熬夜整理的構想，還當眾質疑你原流程太保守。會議室眾目睽睽，你滿腦子只想立刻甩紀錄反擊證明自己比較強。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'當場臉色一沉甩出對話截圖反嗆對方搶功，誓言把對方壓下去證明這案子沒你不行', cReq:0, emo:'怒怒(好勝)↑', d:{yang:-6,yin:-14,c:-10,career:-16,wealth:-4,love:0,family:0,body:-6}, insight:'陷入有限賽局輸贏心主動開啟戰火，把能量全耗在較勁上，格局縮水合作破裂。' },
+          { code:'B', stage:'忍受／壓抑', text:'嘴上擠笑說「沒關係專案順利就好」，心裡氣到胃痛，會後冷處理對方並私下找熟人抱怨他搶功', cReq:0, emo:'憂憂(悶氣)↑', d:{yang:-8,yin:-10,c:-6,career:-10,wealth:-2,love:0,family:-4,body:-6}, insight:'看似忍讓實為壓抑內耗，沒守住專業界線，背後抱怨更反噬身心與口碑。' },
+          { code:'C', stage:'接受／穿越', text:'深呼吸穩住氣場不互嗆，冷靜用數據補充後續執行細節與風險評估，會後平靜約對方對齊分工界線', cReq:35, emo:'勇氣(剛脈)↑・覺察↑', d:{yang:10,yin:10,c:10,career:15,wealth:4,love:0,family:0,body:2}, insight:'實踐「不發起戰爭，但不畏戰」，靠穩定專業底氣與清楚邊界站穩立場。' },
+          { code:'D', stage:'享受／轉頻', text:'微笑肯定對方把構想講得精彩，順勢將討論拉高到專案長期共贏；把交鋒當成修練氣度與優化流程的磨刀石', cReq:70, emo:'平靜(悅)↑・從容↑', d:{yang:14,yin:16,c:14,career:20,wealth:6,love:4,family:4,body:6}, insight:'進入無限賽局：認輸不是退縮，而是把力氣拿回來修自己，展現領袖格局吸引更大舞台。' }
+        ]
+      },
+      {
+        id: 'E18', fortune: '事業', title: '成交後對方開始卡關，還要繼續陪嗎？',
+        desc: '剛帶進一位新夥伴，啟動沒兩週對方就因小挫折已讀慢回、語氣退縮。你手邊還有更積極的新名單等著談，心裡冒出念頭：「帶他好累不如先放生」。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'心想「不主動的人幫了也沒用」，乾脆不再主動關心，把全部時間轉去追下一批新名單當作結案', cReq:0, emo:'厭厭(功利)↑', d:{yang:-8,yin:-12,c:-10,career:-16,wealth:-6,love:-4,family:0,body:0}, insight:'只看短期結果忽略長久陪伴，違背「誠」的根本，長期陷入不斷重找新名單的疲憊循環。' },
+          { code:'B', stage:'忍受／壓抑', text:'怕被說成交後就不理人，硬著頭皮定期丟罐頭鼓勵貼圖，心裡滿是不耐煩只求對得起表面禮貌', cReq:0, emo:'厭厭(敷衍)↑・憂憂↑', d:{yang:-6,yin:-8,c:-6,career:-10,wealth:-4,love:-2,family:0,body:-4}, insight:'形式上在做服務內心卻充滿嫌棄應付，沒有真心的例行公事只會拉開距離。' },
+          { code:'C', stage:'接受／穿越', text:'承認自己剛才確實怕麻煩，放下催促焦慮，發一則真誠訊息不談進度，只問他最近生活與卡點需不需要聊聊', cReq:35, emo:'覺察↑・誠懇↑', d:{yang:10,yin:12,c:10,career:15,wealth:4,love:4,family:0,body:2}, insight:'穿越功利慣性回到「誠」的初心，看見對方的害怕與節奏，關係回溫合作才走得穩。' },
+          { code:'D', stage:'享受／轉頻', text:'把陪跑視為修練耐心與傳愛的功課，約對方喝杯咖啡傾聽卡點、陪拆第一步，真心享受看一個人從緊張走到踏實', cReq:70, emo:'慈悲↑・平靜(悅)↑', d:{yang:14,yin:18,c:14,career:22,wealth:8,love:6,family:4,body:4}, insight:'活出「陪伴比成交更長久」的高頻格局，信任沉澱為長遠口碑，事業與人脈同步開花。' }
+        ]
+      },
+      {
+        id: 'E19', fortune: '財務', title: '換季特賣倒數兩小時，不買真的好虧？',
+        desc: '深夜滑手機換季折扣與滿額贈鋪天蓋地，衣櫃和角落其實早就堆滿沒拆封的網購戰利品，手指停在結帳鍵上仍響起：「這麼便宜不買以後買貴怎麼辦？」',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'腦中一熱清空購物車連湊免運小物也下單，心想「以後總用得到」，刷完卡瞬間又湧上莫名空虛', cReq:0, emo:'樂樂(貪)↑・驚驚↑', d:{yang:-6,yin:-12,c:-10,career:-2,wealth:-18,love:0,family:-4,body:-4}, insight:'被「我都想要」的貪念慣性與匱乏感牽著走，讓雜物與帳單雙重堵塞能量流動。' },
+          { code:'B', stage:'忍受／壓抑', text:'咬牙關掉購物頁面逼自己忍住，卻整晚翻來覆去心癢懊惱沒搶到優惠，隔天上班還在後悔太虧', cReq:0, emo:'憂憂(匱乏)↑・驚驚↑', d:{yang:-4,yin:-10,c:-6,career:-2,wealth:-8,love:0,family:0,body:-6}, insight:'行為看似省錢內在仍緊抓「我好虧」的匱乏頻率，硬忍只會累積下次報復消費的張力。' },
+          { code:'C', stage:'接受／穿越', text:'把想買的移進觀察清單規定冷靜 48 小時，順手打開衣櫃清點現有未拆封物品，誠實分辨想要與需要', cReq:35, emo:'厭厭(清晰取捨)↑・覺察↑', d:{yang:10,yin:10,c:11,career:2,wealth:16,love:0,family:4,body:2}, insight:'落實「斷（三思不亂入）」與「捨（放掉執著）」，在衝動與下單間拉出覺察空間。' },
+          { code:'D', stage:'享受／轉頻', text:'笑著向折扣說謝謝再見，整理出三件全新用不到的物品轉贈需要的人，把省下預算撥入儲蓄帳戶', cReq:70, emo:'感恩↑・富足(悅)↑', d:{yang:12,yin:16,c:15,career:4,wealth:20,love:4,family:8,body:6}, insight:'走完「斷、捨、離」淬煉覺察，從怕錯過轉頻為「珍惜現有」，空間與金錢流向清澈富足。' }
+        ]
+      },
+      {
+        id: 'E20', fortune: '財務', title: '前輩直戳你的定價與帳目漏洞，聽得進去嗎？',
+        desc: '把辛苦規劃的服務報價與收支表拿給資深前輩看，對方毫不留情直說：「這樣定價在做白工，現金流也沒算清，再撐遲早出問題。」話直又刺耳讓你掛不住臉。',
+        options: [
+          { code:'A', stage:'不受／逃避', text:'覺得對方不懂你理念，冷冷頂回「我走佛心路線」，回家直接設靜音決定照舊不改', cReq:0, emo:'怒怒(防衛)↑', d:{yang:-8,yin:-14,c:-12,career:-8,wealth:-16,love:-4,family:0,body:-2}, insight:'把「黑面貴人」的直言當攻擊、用自尊築高牆，只會讓原本的財務漏洞繼續擴大。' },
+          { code:'B', stage:'忍受／壓抑', text:'嘴上不斷道歉「對不起我太不專業」，內心自我否定覺得不適合談錢，回去把報價表收起來不敢再看', cReq:0, emo:'憂憂(自卑)↑', d:{yang:-10,yin:-10,c:-8,career:-6,wealth:-12,love:0,family:-2,body:-4}, insight:'陷入玻璃心與不配得感，逃避面對帳目與定價只會讓自己持續卡在低價值迴圈。' },
+          { code:'C', stage:'接受／穿越', text:'接納被說中痛點的不舒服，穩住情緒請前輩逐條指點成本與價值定位盲區，回家老實重算合理定價', cReq:35, emo:'覺察↑・務實↑', d:{yang:12,yin:12,c:11,career:6,wealth:16,love:0,family:2,body:2}, insight:'看見刺耳話語背後的善意提醒，放下防衛務實盤點成本與價值，財務結構立刻站穩。' },
+          { code:'D', stage:'享受／轉頻', text:'真心感謝黑面貴人願意講真話，當場筆記並邀對方擔任檢核顧問；看見金錢是價值的流動與付出，建立雙贏報價', cReq:70, emo:'感恩↑・平靜(悅)↑', d:{yang:16,yin:16,c:15,career:8,wealth:22,love:4,family:4,body:4}, insight:'把黑面貴人轉化為最珍貴的助緣，徹底打開金錢九面向覺察，讓專業與回報形成健康循環。' }
+        ]
+      }
+    ];
+
+    const PAUSE_STEPS = [
+      {
+        tag: '步驟 1 / 6｜認痛',
+        q: '回看剛才最讓你不舒服的一刻，你願意怎麼命名它？',
+        choices: [
+          { text: '承認心裡真的有委屈、慌張或不甘心，不再假裝沒事', c: 3, yin: 2 },
+          { text: '感覺肩膀跟胸口有點緊，但還能忍一下', c: 2, yin: 1 },
+          { text: '其實沒什麼好痛的，都是別人太誇張', c: 1, yin: 0 }
+        ]
+      },
+      {
+        tag: '步驟 2 / 6｜停住',
+        q: '當慣性衝動又想滑手機、回嗆或冷戰時，你選擇先按哪個鍵？',
+        choices: [
+          { text: '先離手深呼吸三次，讓情緒烏雲飄過 30 秒再動作', c: 3, yin: 2 },
+          { text: '先離開現場喝口溫水，把話壓在心裡晚點說', c: 2, yin: 1 },
+          { text: '靠意志力硬逼自己不要動，心裡還在翻滾', c: 1, yin: 1 }
+        ]
+      },
+      {
+        tag: '步驟 3 / 6｜找源',
+        q: '往冰山下看一層，剛才真正觸發你的其實是什麼？',
+        choices: [
+          { text: '看見背後是「怕不被重視／怕失控／怕不夠好」的舊慣性', c: 3, yin: 2 },
+          { text: '覺得自己付出很多卻沒得到相對應的回報', c: 2, yin: 1 },
+          { text: '單純最近運氣不好、遇到的人都不配合', c: 1, yin: 0 }
+        ]
+      },
+      {
+        tag: '步驟 4 / 6｜析種',
+        q: '如果把這件事當成一封宇宙郵差送來的信，你看到裡面裝著什麼種子？',
+        choices: [
+          { text: '簽收這封信：看見自己過去也曾對自己或別人貼標籤、求捷徑', c: 3, yin: 2 },
+          { text: '願意一半檢討自己，一半保留對對方的意見', c: 2, yin: 1 },
+          { text: '覺得這封信寄錯地址了，先退回再說', c: 1, yin: 0 }
+        ]
+      },
+      {
+        tag: '步驟 5 / 6｜轉頻',
+        q: '接下來你打算用哪一句心法，重新校準自己的頻率？',
+        choices: [
+          { text: '「我不一定對，先珍惜現有、把力氣拿回來修自己」', c: 3, yin: 2 },
+          { text: '「先照顧好體運和作息，其他事情一步一步來」', c: 2, yin: 2 },
+          { text: '「撐過這陣子就會變好了」', c: 1, yin: 1 }
+        ]
+      },
+      {
+        tag: '步驟 6 / 6｜立行',
+        q: '為了讓覺察落地，接下來的關卡你承諾守住哪一個底線？',
+        choices: [
+          { text: '不逃避、不隱性扣分，願意主動吃「向上的苦」', c: 3, yin: 2 },
+          { text: '遇到高壓先穩住呼吸，不再用忙碌或滑手機麻醉自己', c: 2, yin: 2 },
+          { text: '盡量試試看，做不到就算了', c: 1, yin: 0 }
+        ]
+      }
+    ];
+
+    let state = null;
+    let breathInterval = null;
+
+    function clamp(v) { return Math.max(0, Math.min(100, Math.round(v))); }
+
+    function renderSvgRadar(containerId, labels, values, strokeColor, fillColor) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const size = 220, cx = 110, cy = 110, r = 74, n = labels.length;
+      const pt = (i, ratio) => {
+        const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+        return [cx + Math.cos(a) * r * ratio, cy + Math.sin(a) * r * ratio];
+      };
+      let grid = '';
+      [0.25, 0.5, 0.75, 1].forEach(lv => {
+        const pts = labels.map((_, i) => pt(i, lv).map(v => v.toFixed(1)).join(',')).join(' ');
+        grid += `<polygon points="${pts}" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="1"/>`;
+      });
+      let axes = '';
+      labels.forEach((lb, i) => {
+        const [x2, y2] = pt(i, 1);
+        const [lx, ly] = pt(i, 1.24);
+        axes += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>`;
+        axes += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">${lb}</text>`;
+      });
+      const dataPts = values.map((v, i) => pt(i, Math.max(0.05, Math.min(1, v / 100))).map(x => x.toFixed(1)).join(',')).join(' ');
+      const dots = values.map((v, i) => {
+        const [dx, dy] = pt(i, Math.max(0.05, Math.min(1, v / 100)));
+        return `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="3.5" fill="${strokeColor}"/>`;
+      }).join('');
+      el.innerHTML = `<svg viewBox="0 0 ${size} ${size}" width="220" height="220" aria-label="雷達圖">${grid}${axes}<polygon points="${dataPts}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2"/>${dots}</svg>`;
+    }
+
+    function buildDeck(totalStages) {
+      if (totalStages === 20) return [...EVENTS];
+      const order = ['身體', '家庭', '感情', '事業', '財務'];
+      const byF = {};
+      order.forEach(f => {
+        const list = EVENTS.filter(e => e.fortune === f);
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+        byF[f] = list;
+      });
+      const deck = [];
+      for (let round = 0; round < 2; round++) {
+        order.forEach(f => { if (byF[f][round]) deck.push(byF[f][round]); });
+      }
+      return deck;
+    }
+
+    function initGame(totalStages) {
+      AudioFX.click();
+      state = {
+        total: totalStages,
+        deck: buildDeck(totalStages),
+        idx: 0,
+        yang: 50, yin: 50, c: 50,
+        f: { career: 50, wealth: 50, love: 50, family: 50, body: 50 },
+        breatheLeft: 3,
+        streak: 0,
+        badCount: { rel: 0, body: 0, money: 0 },
+        debuffs: { coldWar: false, burnout: false, leak: false },
+        counts: { A: 0, B: 0, C: 0, D: 0 },
+        pauseStep: 0,
+        pauseGainC: 0,
+        pauseGainYin: 0,
+        answered: false,
+        reportText: ''
+      };
+      document.getElementById('view-intro').classList.add('hidden');
+      document.getElementById('view-summary').classList.add('hidden');
+      document.getElementById('view-pause').classList.add('hidden');
+      document.getElementById('view-game').classList.remove('hidden');
+      document.getElementById('btn-restart-top').classList.remove('hidden');
+      updateDashboard();
+      renderStage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateDashboard() {
+      document.getElementById('val-yang').textContent = state.yang;
+      document.getElementById('bar-yang').style.width = state.yang + '%';
+      document.getElementById('val-yin').textContent = state.yin;
+      document.getElementById('bar-yin').style.width = state.yin + '%';
+      document.getElementById('val-c').textContent = state.c;
+      document.getElementById('bar-c').style.width = state.c + '%';
+
+      const btnBreathe = document.getElementById('btn-breathe');
+      btnBreathe.textContent = `🫁 停步深呼吸救援（剩 ${state.breatheLeft} 次｜C圈 +10）`;
+      btnBreathe.disabled = state.breatheLeft <= 0 || state.answered;
+
+      const f = state.f;
+      const avg = Math.round((f.career + f.wealth + f.love + f.family + f.body) / 5);
+      document.getElementById('val-avg').textContent = '平均 ' + avg;
+      renderSvgRadar('live-radar', ['事業', '財務', '感情', '家庭', '身體'], [f.career, f.wealth, f.love, f.family, f.body], '#a78bfa', 'rgba(167,139,250,0.28)');
+
+      const pills = [
+        ['事', f.career], ['財', f.wealth], ['情', f.love], ['家', f.family], ['體', f.body]
+      ];
+      document.getElementById('fortune-pills').innerHTML = pills.map(([k, v]) => {
+        const cls = v >= 65 ? 'pos' : v <= 35 ? 'neg' : '';
+        return `<span class="pill ${cls}">${k} ${v}</span>`;
+      }).join('');
+
+      const resBadge = document.getElementById('resonance-badge');
+      if (state.streak >= 2) {
+        resBadge.textContent = `⚡ 高頻共振 ×${state.streak}（C圈+2）`;
+        resBadge.classList.remove('hidden');
+      } else {
+        resBadge.classList.add('hidden');
+      }
+
+      const activeDebuffs = [];
+      if (state.debuffs.coldWar) activeDebuffs.push('❄️ 隱性怪罪冷戰債（情/家扣分額外-3）');
+      if (state.debuffs.burnout) activeDebuffs.push('🔥 忙碌上癮耗竭債（每關陰-2・體-2）');
+      if (state.debuffs.leak) activeDebuffs.push('💸 匱乏捷徑漏電債（財/事扣分額外-3）');
+      const banner = document.getElementById('debuff-banner');
+      if (activeDebuffs.length) {
+        banner.innerHTML = '<strong>⚠️ 壞種子生利息反撲中：</strong>' + activeDebuffs.join(' ｜ ');
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function renderStage() {
+      state.answered = false;
+      const ev = state.deck[state.idx];
+      document.getElementById('stage-progress').textContent = `第 ${state.idx + 1} / ${state.total} 關`;
+      document.getElementById('stage-fortune').textContent = `${ev.id}・${ev.fortune}運`;
+      document.getElementById('event-title').textContent = ev.title;
+      document.getElementById('event-desc').textContent = ev.desc;
+      document.getElementById('feedback-box').classList.add('hidden');
+
+      const cLocked = state.c < 35;
+      const dUnlocked = state.c >= 70;
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      ev.options.forEach((opt, i) => {
+        const isD = opt.code === 'D';
+        const locked = (opt.code === 'C' && cLocked) || (isD && !dUnlocked);
+        const tagCls = opt.code === 'A' ? 'tag-a' : opt.code === 'B' ? 'tag-b' : opt.code === 'C' ? 'tag-c' : 'tag-d';
+        const lockLabel = locked
+          ? (isD ? '🔒 需 C 圈 ≥ 70 解鎖' : '🔒 C 圈 < 35 鎖定（可用深呼吸解鎖）')
+          : (isD ? '✨ 金色轉頻已解鎖' : '');
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn' + (isD && !locked ? ' opt-d' : '');
+        btn.disabled = locked;
+        btn.innerHTML = `
+          <div class="opt-head">
+            <span class="opt-tag ${tagCls}">${opt.code}・${opt.stage}</span>
+            <span class="muted" style="font-size:11px;">${lockLabel}</span>
+          </div>
+          <div class="opt-text">${opt.text}</div>
+        `;
+        btn.addEventListener('click', () => handleChoice(i));
+        container.appendChild(btn);
+      });
+      updateDashboard();
+    }
+
+    function clearOneDebuff() {
+      if (state.debuffs.coldWar) { state.debuffs.coldWar = false; return '隱性怪罪冷戰債'; }
+      if (state.debuffs.burnout) { state.debuffs.burnout = false; return '忙碌上癮耗竭債'; }
+      if (state.debuffs.leak) { state.debuffs.leak = false; return '匱乏捷徑漏電債'; }
+      return null;
+    }
+
+    function handleChoice(optIdx) {
+      if (state.answered) return;
+      state.answered = true;
+      const ev = state.deck[state.idx];
+      const opt = ev.options[optIdx];
+      state.counts[opt.code]++;
+
+      if (opt.code === 'D') AudioFX.gold();
+      else if (opt.code === 'C') AudioFX.good();
+      else AudioFX.bad();
+
+      document.querySelectorAll('#options-container button').forEach(b => b.disabled = true);
+
+      const d = { ...opt.d };
+      let debuffNotes = [];
+
+      if (state.debuffs.burnout) {
+        d.yin -= 2; d.body -= 2;
+        debuffNotes.push('忙碌耗竭債（陰-2・體-2）');
+      }
+      if (state.debuffs.coldWar && (ev.fortune === '感情' || ev.fortune === '家庭')) {
+        if (d.love < 0) d.love -= 3;
+        if (d.family < 0) d.family -= 3;
+        debuffNotes.push('冷戰債反撲（情/家額外-3）');
+      }
+      if (state.debuffs.leak && (ev.fortune === '財務' || ev.fortune === '事業')) {
+        if (d.wealth < 0) d.wealth -= 3;
+        if (d.career < 0) d.career -= 3;
+        debuffNotes.push('漏電債反撲（財/事額外-3）');
+      }
+
+      if (opt.code === 'A' || opt.code === 'B') {
+        state.streak = 0;
+        if (ev.fortune === '感情' || ev.fortune === '家庭') {
+          state.badCount.rel++;
+          if (state.badCount.rel >= 2 && !state.debuffs.coldWar) {
+            state.debuffs.coldWar = true;
+            debuffNotes.push('⚠️ 觸發「隱性怪罪冷戰債」');
+          }
+        } else if (ev.fortune === '身體') {
+          state.badCount.body++;
+          if (state.badCount.body >= 2 && !state.debuffs.burnout) {
+            state.debuffs.burnout = true;
+            debuffNotes.push('⚠️ 觸發「忙碌上癮耗竭債」');
+          }
+        } else {
+          state.badCount.money++;
+          if (state.badCount.money >= 2 && !state.debuffs.leak) {
+            state.debuffs.leak = true;
+            debuffNotes.push('⚠️ 觸發「匱乏捷徑漏電債」');
+          }
+        }
+      } else {
+        state.streak++;
+        if (state.streak >= 2) {
+          d.c += 2;
+          debuffNotes.push(`⚡ 高頻共振 ×${state.streak}（C圈+2）`);
+          if (state.streak === 2) {
+            const cleared = clearOneDebuff();
+            if (cleared) debuffNotes.push(`✨ 自動解除「${cleared}」`);
+          }
+        }
+      }
+
+      state.yang = clamp(state.yang + d.yang);
+      state.yin = clamp(state.yin + d.yin);
+      state.c = clamp(state.c + d.c);
+      state.f.career = clamp(state.f.career + d.career);
+      state.f.wealth = clamp(state.f.wealth + d.wealth);
+      state.f.love = clamp(state.f.love + d.love);
+      state.f.family = clamp(state.f.family + d.family);
+      state.f.body = clamp(state.f.body + d.body);
+
+      updateDashboard();
+
+      document.getElementById('fb-stage').textContent = `${opt.code}・${opt.stage}`;
+      document.getElementById('fb-emo').textContent = opt.emo;
+      document.getElementById('fb-text').textContent = opt.fb + (debuffNotes.length ? ' ｜ ' + debuffNotes.join('・') : '');
+
+      const deltaItems = [
+        ['陽', d.yang], ['陰', d.yin], ['C圈', d.c],
+        ['事', d.career], ['財', d.wealth], ['情', d.love], ['家', d.family], ['體', d.body]
+      ].filter(([, v]) => v !== 0);
+      document.getElementById('fb-deltas').innerHTML = deltaItems.map(([k, v]) => {
+        const cls = v > 0 ? 'pos' : 'neg';
+        return `<span class="pill ${cls}">${k} ${v > 0 ? '+' + v : v}</span>`;
+      }).join('');
+
+      const nextIdx = state.idx + 1;
+      const isPause = (nextIdx === 5) || (state.total === 20 && (nextIdx === 10 || nextIdx === 15));
+      document.getElementById('btn-next').textContent =
+        nextIdx >= state.total ? '查看終局《五運觀心復盤卡》→' :
+        isPause ? '進入「痛的參解六步驟」觀心暫停點 →' : '進入下一關 →';
+
+      document.getElementById('feedback-box').classList.remove('hidden');
+    }
+
+    function proceedNext() {
+      AudioFX.click();
+      const nextIdx = state.idx + 1;
+      if (nextIdx >= state.total) { showSummary(); return; }
+      const shouldPause = (nextIdx === 5) || (state.total === 20 && (nextIdx === 10 || nextIdx === 15));
+      if (shouldPause) startPauseRitual();
+      else { state.idx = nextIdx; renderStage(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    }
+
+    function openBreatheModal() {
+      if (state.breatheLeft <= 0 || state.answered) return;
+      AudioFX.bowl();
+      const modal = document.getElementById('modal-breathe');
+      const timerEl = document.getElementById('breath-timer');
+      const guideEl = document.getElementById('breath-guide');
+      const doneBtn = document.getElementById('btn-breath-done');
+      doneBtn.classList.add('hidden');
+      modal.classList.remove('hidden');
+      let sec = 3;
+      timerEl.textContent = sec;
+      guideEl.textContent = '慢慢吸氣，讓肩膀沉下來…';
+      clearInterval(breathInterval);
+      breathInterval = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          timerEl.textContent = sec;
+          guideEl.textContent = sec === 2 ? '輕輕吐氣，看見念頭只是過客…' : '回到當下，準備重新選擇…';
+        } else {
+          clearInterval(breathInterval);
+          timerEl.textContent = '✓';
+          guideEl.textContent = '呼吸已穩住，C 圈能量回升！';
+          doneBtn.classList.remove('hidden');
+        }
+      }, 1000);
+    }
+
+    function finishBreathe() {
+      AudioFX.good();
+      state.breatheLeft--;
+      state.c = clamp(state.c + 10);
+      document.getElementById('modal-breathe').classList.add('hidden');
+      renderStage();
+    }
+
+    function startPauseRitual() {
+      AudioFX.bowl();
+      state.pauseStep = 0;
+      state.pauseGainC = 0;
+      state.pauseGainYin = 0;
+      document.getElementById('view-game').classList.add('hidden');
+      document.getElementById('view-pause').classList.remove('hidden');
+      document.getElementById('pause-done-box').classList.add('hidden');
+      renderPauseStep();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderPauseStep() {
+      const names = ['1.認痛', '2.停住', '3.找源', '4.析種', '5.轉頻', '6.立行'];
+      document.getElementById('pause-steps-bar').innerHTML = names.map((nm, i) => {
+        const cls = i < state.pauseStep ? 'done' : i === state.pauseStep ? 'active' : '';
+        return `<span class="step-dot ${cls}">${nm}</span>`;
+      }).join('');
+
+      const box = document.getElementById('pause-step-content');
+      if (state.pauseStep >= PAUSE_STEPS.length) {
+        box.innerHTML = '';
+        const gainC = Math.min(15, Math.max(8, state.pauseGainC));
+        const gainYin = Math.min(12, Math.max(6, state.pauseGainYin));
+        state.c = clamp(state.c + gainC);
+        state.yin = clamp(state.yin + gainYin);
+        const cleared = clearOneDebuff();
+        document.getElementById('pause-done-msg').textContent =
+          `✨ 六步觀心完成！C 圈 +${gainC}、陰能量 +${gainYin}` + (cleared ? `，並成功清除「${cleared}」。` : '，內在頻率已重新校準。');
+        document.getElementById('pause-done-box').classList.remove('hidden');
+        AudioFX.gold();
+        return;
+      }
+
+      const step = PAUSE_STEPS[state.pauseStep];
+      box.innerHTML = `<h3 style="color:#fde68a;margin-bottom:6px;">${step.tag}</h3><p style="font-size:15px;margin:0 0 12px;">${step.q}</p>`;
+      step.choices.forEach(ch => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.innerHTML = `<div class="opt-text">${ch.text}</div>`;
+        btn.addEventListener('click', () => {
+          AudioFX.click();
+          state.pauseGainC += ch.c;
+          state.pauseGainYin += ch.yin;
+          state.pauseStep++;
+          renderPauseStep();
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function showSummary() {
+      AudioFX.gold();
+      document.getElementById('view-game').classList.add('hidden');
+      document.getElementById('view-pause').classList.add('hidden');
+      document.getElementById('view-summary').classList.remove('hidden');
+
+      const f = state.f;
+      const avg = Math.round((f.career + f.wealth + f.love + f.family + f.body) / 5);
+      const minF = Math.min(f.career, f.wealth, f.love, f.family, f.body);
+      const yinYangDiff = Math.abs(state.yang - state.yin);
+
+      let tier;
+      if (state.c >= 75 && avg >= 70 && minF >= 55 && yinYangDiff <= 22) {
+        tier = {
+          title: '🌟 道命行者（前 3% 高頻平衡）',
+          desc: '你能在風暴裡看見冰山下的起心動念，不硬撐也不逃避，把考驗轉成滋養自己與身邊人的光。',
+          rx: '明天挑一件你平常覺得理所當然的小事，真誠向一位家人或夥伴說一聲具體的謝謝。'
+        };
+      } else if (state.c >= 55 && avg >= 55) {
+        tier = {
+          title: '🌊 起伏行者（27% 覺察成長中）',
+          desc: '你已經擁有相當穩定的覺察力，偶爾在特定罩門仍會被情緒勾動，但很快能把自己拉回軌道。',
+          rx: '明天遇到第一個讓你煩躁的瞬間，先停 30 秒深呼吸，問自己：「這件事想幫我練哪一顆心？」'
+        };
+      } else if (state.counts.B >= state.counts.A) {
+        tier = {
+          title: '🪨 忍受循環（內耗壓抑警訊）',
+          desc: '你很習慣用「沒關係、我撐得住」把委屈往肚子吞，表面平靜卻在暗處累積冷戰債與耗竭債。',
+          rx: '明天選一個小界線溫和說出真實感受，不指責也不委屈，練習讓陰能量開始流動。'
+        };
+      } else {
+        tier = {
+          title: '🌀 輪迴慣性（70% 自動導航模式）',
+          desc: '壓力一來就容易落入滑手機、衝動消費或回嗆逃避的舊劇本，郵差只好一次次加重包裹提醒你。',
+          rx: '今晚睡前把手機放離床邊一步遠，早睡 20 分鐘，先幫自己的體運與 C 圈止血。'
+        };
+      }
+
+      const totalAct = Math.max(1, state.counts.A + state.counts.B + state.counts.C + state.counts.D);
+      const ratioGood = (state.counts.C + state.counts.D) / totalAct;
+      const axes = {
+        quality: clamp(state.c * 0.6 + ratioGood * 40),
+        cherish: clamp((f.family + f.love) * 0.45 + state.counts.D * 6),
+        accumulate: clamp(state.yin * 0.55 + avg * 0.45),
+        grounding: clamp(state.yang * 0.5 + (f.career + f.wealth) * 0.25),
+        vitality: clamp(f.body * 0.75 + state.yin * 0.25)
+      };
+
+      document.getElementById('end-tier-title').textContent = tier.title;
+      document.getElementById('end-tier-desc').textContent = tier.desc;
+      document.getElementById('end-rx').textContent = tier.rx;
+
+      renderSvgRadar('end-fortune-radar', ['事業', '財務', '感情', '家庭', '身體'], [f.career, f.wealth, f.love, f.family, f.body], '#38bdf8', 'rgba(56,189,248,0.26)');
+      renderSvgRadar('end-axis-radar', ['品質', '珍惜', '累積', '落地', '體運'], [axes.quality, axes.cherish, axes.accumulate, axes.grounding, axes.vitality], '#f5c36c', 'rgba(245,195,108,0.26)');
+
+      document.getElementById('end-stats-grid').innerHTML = `
+        <div class="stat-box"><div class="muted">不受／逃避</div><div style="font-size:20px;font-weight:800;color:#fca5a5;">${state.counts.A}</div></div>
+        <div class="stat-box"><div class="muted">忍受／壓抑</div><div style="font-size:20px;font-weight:800;color:#fdba74;">${state.counts.B}</div></div>
+        <div class="stat-box"><div class="muted">接受／穿越</div><div style="font-size:20px;font-weight:800;color:#7dd3fc;">${state.counts.C}</div></div>
+        <div class="stat-box"><div class="muted">享受／轉頻</div><div style="font-size:20px;font-weight:800;color:#fde68a;">${state.counts.D}</div></div>
+      `;
+
+      state.reportText = `【五運心理能量遊戲 v0.2｜觀心復盤卡】\n評級：${tier.title}\nC圈覺察：${state.c}｜陽能量：${state.yang}｜陰能量：${state.yin}\n五運：事${f.career} / 財${f.wealth} / 情${f.love} / 家${f.family} / 體${f.body}\n五軸：品質${axes.quality} / 珍惜${axes.cherish} / 累積${axes.accumulate} / 落地${axes.grounding} / 體運${axes.vitality}\n抉擇統計：不受${state.counts.A}・忍受${state.counts.B}・接受${state.counts.C}・享受${state.counts.D}\n明天 24 小時處方箋：${tier.rx}`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyReport() {
+      const text = state ? state.reportText : '';
+      const done = () => {
+        const toast = document.getElementById('copy-toast');
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    function __bootWuyunGame() {
+      document.getElementById('btn-start-10').addEventListener('click', () => initGame(10));
+      document.getElementById('btn-start-20').addEventListener('click', () => initGame(20));
+      document.getElementById('btn-next').addEventListener('click', proceedNext);
+      document.getElementById('btn-breathe').addEventListener('click', openBreatheModal);
+      document.getElementById('btn-breath-done').addEventListener('click', finishBreathe);
+      document.getElementById('btn-pause-continue').addEventListener('click', () => {
+        AudioFX.click();
+        document.getElementById('view-pause').classList.add('hidden');
+        document.getElementById('view-game').classList.remove('hidden');
+        state.idx++;
+        renderStage();
+      });
+      document.getElementById('btn-copy-report').addEventListener('click', copyReport);
+      const resetToIntro = () => {
+        AudioFX.click();
+        document.getElementById('view-game').classList.add('hidden');
+        document.getElementById('view-pause').classList.add('hidden');
+        document.getElementById('view-summary').classList.add('hidden');
+        document.getElementById('view-intro').classList.remove('hidden');
+        document.getElementById('btn-restart-top').classList.add('hidden');
+      };
+      document.getElementById('btn-play-again').addEventListener('click', resetToIntro);
+      document.getElementById('btn-restart-top').addEventListener('click', resetToIntro);
+      document.getElementById('btn-sound').addEventListener('click', (e) => {
+        const on = AudioFX.toggle();
+        e.currentTarget.textContent = on ? '🔊 音效開' : '🔇 靜音';
+      });
+    }
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', __bootWuyunGame);
+    } else {
+      __bootWuyunGame();
+    }
+  </script>
+</body>
+</html>
