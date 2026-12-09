@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360">
+  <defs>
+    <linearGradient id="cov-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="48%" stop-color="#131c33"/>
+      <stop offset="50%" stop-color="#192744"/>
+      <stop offset="72%" stop-color="#0e182d"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <radialGradient id="cov-moon-halo" cx="50%" cy="34%" r="36%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#f5c36c" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#131c33" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cov-abyss-glow" cx="50%" cy="66%" r="34%">
+      <stop offset="0%" stop-color="#f5c36c" stop-opacity="0.24"/>
+      <stop offset="50%" stop-color="#f5c36c" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0b1120" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cov-peak-ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c4166" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#192845" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0f1a30" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="cov-sub-ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#15233d" stop-opacity="0.82"/>
+      <stop offset="60%" stop-color="#0f1a2e" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#0b1120" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="cov-gold-line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f5c36c" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#f5c36c" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#fde68a" stop-opacity="0.95"/>
+      <stop offset="75%" stop-color="#f5c36c" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#f5c36c" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cov-fade-bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1120" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#0b1120" stop-opacity="0.68"/>
+      <stop offset="100%" stop-color="#0b1120" stop-opacity="1"/>
+    </linearGradient>
+    <filter id="cov-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="cov-soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+
+  <!-- Night Sky & Abyss Backdrop -->
+  <rect width="960" height="360" fill="url(#cov-sky)"/>
+  <ellipse cx="480" cy="145" rx="340" ry="120" fill="url(#cov-moon-halo)"/>
+  <ellipse cx="480" cy="240" rx="320" ry="110" fill="url(#cov-abyss-glow)">
+    <animate attributeName="opacity" values="0.72;1;0.72" dur="6s" repeatCount="indefinite"/>
+  </ellipse>
+
+  <!-- Distant Ink Mountain Silhouettes -->
+  <path d="M0,174 Q110,126 210,148 T410,140 T640,136 T830,146 L960,132 L960,176 L0,176 Z" fill="#132038" opacity="0.72"/>
+  <path d="M0,176 Q140,146 270,158 T540,154 T780,150 L960,162 L960,176 Z" fill="#172642" opacity="0.65"/>
+
+  <!-- Subtle Horizon Mist -->
+  <ellipse cx="260" cy="168" rx="180" ry="14" fill="#9fb6d8" opacity="0.06" filter="url(#cov-soft)"/>
+  <ellipse cx="700" cy="166" rx="190" ry="15" fill="#9fb6d8" opacity="0.06" filter="url(#cov-soft)"/>
+
+  <!-- Submerged Iceberg Mass (Below Waterline) -->
+  <path d="M352,176 L312,232 L348,292 L428,332 L480,348 L544,328 L616,286 L650,224 L608,176 Z" fill="url(#cov-sub-ink)"/>
+  <path d="M402,176 L378,246 L444,314 L480,338 L528,308 L578,238 L556,176 Z" fill="#1a2c4a" opacity="0.42"/>
+
+  <!-- Glowing Gold Veins & Root Constellations Below Water -->
+  <g stroke="#f5c36c" fill="none" stroke-linecap="round" filter="url(#cov-glow)">
+    <path d="M480,176 C478,210 476,248 480,322" stroke-width="1.6" opacity="0.88"/>
+    <path d="M480,194 C452,216 418,236 364,274" stroke-width="1.25" opacity="0.76"/>
+    <path d="M480,202 C512,224 550,242 604,276" stroke-width="1.25" opacity="0.76"/>
+    <path d="M446,220 C426,246 412,276 408,308" stroke-width="1" opacity="0.65"/>
+    <path d="M518,224 C538,252 548,278 552,310" stroke-width="1" opacity="0.65"/>
+    <path d="M412,244 C382,252 356,250 326,242" stroke-width="0.9" opacity="0.55"/>
+    <path d="M554,248 C584,256 614,252 642,240" stroke-width="0.9" opacity="0.55"/>
+    <path d="M480,256 C460,278 446,296 438,320" stroke-width="0.9" opacity="0.6"/>
+    <path d="M480,256 C502,276 516,296 524,318" stroke-width="0.9" opacity="0.6"/>
+    <animate attributeName="opacity" values="0.75;1;0.75" dur="5.5s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- Star Nodes Along Underwater Veins -->
+  <g fill="#fde68a" filter="url(#cov-glow)">
+    <circle cx="480" cy="212" r="2.8"/>
+    <circle cx="446" cy="220" r="2.1"/>
+    <circle cx="518" cy="224" r="2.1"/>
+    <circle cx="364" cy="274" r="2.4"/>
+    <circle cx="604" cy="276" r="2.4"/>
+    <circle cx="408" cy="308" r="1.8"/>
+    <circle cx="552" cy="310" r="1.8"/>
+    <circle cx="480" cy="284" r="2.6"/>
+    <circle cx="326" cy="242" r="1.7"/>
+    <circle cx="642" cy="240" r="1.7"/>
+    <animate attributeName="opacity" values="0.6;1;0.6" dur="4.2s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- Above-Water Iceberg Peak (Ink Wash) -->
+  <path d="M352,176 L418,116 L450,126 L480,56 L516,118 L548,108 L608,176 Z" fill="url(#cov-peak-ink)"/>
+  <!-- Light Side Facet -->
+  <path d="M480,56 L502,130 L482,176 L450,126 Z" fill="#3a527a" opacity="0.38"/>
+  <path d="M418,116 L444,176 L352,176 Z" fill="#0d1629" opacity="0.45"/>
+  <!-- Gold-Rimmed Ridge Highlights -->
+  <path d="M418,116 L450,126 L480,56 L516,118 L548,108" fill="none" stroke="#fde68a" stroke-width="1.2" opacity="0.72" filter="url(#cov-glow)"/>
+  <path d="M480,56 L474,116 L482,176" fill="none" stroke="#f5c36c" stroke-width="0.9" opacity="0.45"/>
+
+  <!-- Waterline & Concentric Ripples -->
+  <line x1="110" y1="176" x2="850" y2="176" stroke="url(#cov-gold-line)" stroke-width="1.4"/>
+  <g fill="none" stroke="#f5c36c">
+    <ellipse cx="480" cy="178" rx="145" ry="11" stroke-width="1" opacity="0.42"/>
+    <ellipse cx="480" cy="179" rx="225" ry="17" stroke-width="0.85" opacity="0.28"/>
+    <ellipse cx="480" cy="181" rx="318" ry="24" stroke-width="0.7" opacity="0.16"/>
+  </g>
+
+  <!-- Upper Sky Stardust & Gold Flecks -->
+  <g fill="#fde68a">
+    <circle cx="176" cy="58" r="1.2" opacity="0.55"/>
+    <circle cx="242" cy="88" r="0.9" opacity="0.45"/>
+    <circle cx="332" cy="46" r="1.4" opacity="0.65"/>
+    <circle cx="404" cy="72" r="1" opacity="0.5"/>
+    <circle cx="576" cy="52" r="1.5" opacity="0.7"/>
+    <circle cx="654" cy="82" r="1.1" opacity="0.5"/>
+    <circle cx="748" cy="48" r="1.3" opacity="0.6"/>
+    <circle cx="816" cy="96" r="0.9" opacity="0.4"/>
+    <circle cx="290" cy="120" r="1" opacity="0.38"/>
+    <circle cx="688" cy="118" r="1.1" opacity="0.42"/>
+  </g>
+
+  <!-- Bottom Seamless Fade to #0b1120 -->
+  <rect x="0" y="268" width="960" height="92" fill="url(#cov-fade-bottom)"/>
+</svg>

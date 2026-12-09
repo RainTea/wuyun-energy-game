@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360">
+  <defs>
+    <linearGradient id="car-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="65%" stop-color="#131c33"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <radialGradient id="car-cloud-glow" cx="74%" cy="52%" r="34%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.28"/>
+      <stop offset="42%" stop-color="#f5c36c" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#131c33" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="car-lantern-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.75"/>
+      <stop offset="32%" stop-color="#f5c36c" stop-opacity="0.28"/>
+      <stop offset="70%" stop-color="#f5c36c" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#131c33" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="car-lantern-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff4cc"/>
+      <stop offset="50%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#e5a649"/>
+    </linearGradient>
+    <linearGradient id="car-path-gold" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f5c36c" stop-opacity="0.1"/>
+      <stop offset="45%" stop-color="#f5c36c" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#fde68a" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="car-fade-bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1120" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#0b1120" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#0b1120" stop-opacity="1"/>
+    </linearGradient>
+    <filter id="car-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="car-mist" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="11"/>
+    </filter>
+  </defs>
+
+  <!-- Night Sky -->
+  <rect width="960" height="360" fill="url(#car-sky)"/>
+  <ellipse cx="715" cy="186" rx="310" ry="135" fill="url(#car-cloud-glow)"/>
+
+  <!-- Distant Mountain Ranges (Layered Ink Wash) -->
+  <path d="M0,224 Q130,136 250,166 T490,148 T725,126 T960,152 L960,360 L0,360 Z" fill="#142038" opacity="0.78"/>
+  <path d="M0,248 Q160,178 308,196 T592,166 T818,178 L960,158 L960,360 L0,360 Z" fill="#182744" opacity="0.84"/>
+
+  <!-- Luminous Cloud Sea Between Peaks -->
+  <path d="M360,214 Q520,186 680,204 T960,188 L960,248 L360,248 Z" fill="#fde68a" opacity="0.08" filter="url(#car-mist)"/>
+  <ellipse cx="690" cy="212" rx="220" ry="26" fill="#9fb6d8" opacity="0.1" filter="url(#car-mist)"/>
+
+  <!-- Closer Steep Ink Ridges -->
+  <path d="M0,278 Q128,220 264,238 T526,216 T776,232 L960,208 L960,360 L0,360 Z" fill="#101b30"/>
+  <path d="M240,360 Q410,272 588,266 T960,242 L960,360 Z" fill="#0d1628"/>
+
+  <!-- Winding Mountain Path Gleaming Toward the Cloud Sea -->
+  <path d="M402,326 C442,292 496,288 524,264 C548,244 510,234 552,216 C590,200 658,198 708,182" fill="none" stroke="url(#car-path-gold)" stroke-width="2.2" stroke-linecap="round" filter="url(#car-glow)"/>
+  <path d="M402,326 C442,292 496,288 524,264 C548,244 510,234 552,216 C590,200 658,198 708,182" fill="none" stroke="#fde68a" stroke-width="0.9" stroke-dasharray="4 7" opacity="0.6"/>
+
+  <!-- Warm Lantern Halo -->
+  <circle cx="294" cy="184" r="96" fill="url(#car-lantern-halo)">
+    <animate attributeName="opacity" values="0.78;1;0.78" dur="4.8s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Foreground Ink Pine Branch (Top-Left) -->
+  <g fill="#09101f" stroke="#09101f" stroke-linecap="round">
+    <path d="M-10,64 C66,74 148,96 226,114 C258,122 288,128 318,124" fill="none" stroke-width="7.5"/>
+    <path d="M88,82 C124,62 154,48 186,42" fill="none" stroke-width="3.6"/>
+    <path d="M174,102 C202,86 228,74 252,72" fill="none" stroke-width="2.8"/>
+    <!-- Pine Needle Clusters (Ink Wash Silhouettes) -->
+    <path d="M44,54 Q78,26 118,46 Q92,62 44,54 Z" opacity="0.92"/>
+    <path d="M116,42 Q158,14 204,38 Q166,54 116,42 Z" opacity="0.9"/>
+    <path d="M176,74 Q224,48 272,68 Q228,84 176,74 Z" opacity="0.88"/>
+    <path d="M82,92 Q128,78 168,104 Q124,112 82,92 Z" opacity="0.86"/>
+    <path d="M236,108 Q284,88 336,112 Q286,124 236,108 Z" opacity="0.9"/>
+  </g>
+  <!-- Subtle Warm Rim Light on Pine Branch -->
+  <path d="M226,116 C258,124 288,130 318,125" fill="none" stroke="#f5c36c" stroke-width="1" opacity="0.5"/>
+
+  <!-- Hanging Warm Gold Lantern -->
+  <g transform="translate(294,126)">
+    <line x1="0" y1="0" x2="0" y2="26" stroke="#f5c36c" stroke-width="1.2" opacity="0.85"/>
+    <!-- Top Cap -->
+    <path d="M-11,26 L11,26 L8,31 L-8,31 Z" fill="#1b263d" stroke="#f5c36c" stroke-width="0.9"/>
+    <!-- Glowing Body -->
+    <rect x="-15" y="31" width="30" height="44" rx="13" fill="url(#car-lantern-body)" filter="url(#car-glow)"/>
+    <path d="M-6,31 C-10,46 -10,60 -6,75 M6,31 C10,46 10,60 6,75" fill="none" stroke="#c8852b" stroke-width="0.8" opacity="0.65"/>
+    <!-- Bottom Cap & Tassel -->
+    <path d="M-9,75 L9,75 L7,80 L-7,80 Z" fill="#1b263d" stroke="#f5c36c" stroke-width="0.9"/>
+    <line x1="0" y1="80" x2="0" y2="98" stroke="#f5c36c" stroke-width="1.2" opacity="0.75"/>
+    <circle cx="0" cy="84" r="2.2" fill="#fde68a"/>
+  </g>
+
+  <!-- Night Stars & Drifting Gold Motes -->
+  <g fill="#fde68a">
+    <circle cx="426" cy="54" r="1.3" opacity="0.6"/>
+    <circle cx="518" cy="42" r="1" opacity="0.45"/>
+    <circle cx="624" cy="64" r="1.4" opacity="0.65"/>
+    <circle cx="762" cy="48" r="1.2" opacity="0.55"/>
+    <circle cx="848" cy="76" r="1.5" opacity="0.62"/>
+    <circle cx="342" cy="166" r="1.2" opacity="0.55"/>
+    <circle cx="256" cy="204" r="1.1" opacity="0.48"/>
+    <circle cx="678" cy="170" r="1.3" opacity="0.58"/>
+  </g>
+
+  <!-- Bottom Seamless Fade to #0b1120 -->
+  <rect x="0" y="268" width="960" height="92" fill="url(#car-fade-bottom)"/>
+</svg>

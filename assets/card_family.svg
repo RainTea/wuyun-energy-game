@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360">
+  <defs>
+    <linearGradient id="fam-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="56%" stop-color="#131c33"/>
+      <stop offset="60%" stop-color="#0e172a"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <radialGradient id="fam-window-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.72"/>
+      <stop offset="42%" stop-color="#f5c36c" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#131c33" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fam-root-glow" cx="50%" cy="74%" r="40%">
+      <stop offset="0%" stop-color="#f5c36c" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#f5c36c" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0b1120" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fam-ground-line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f5c36c" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#f5c36c" stop-opacity="0.38"/>
+      <stop offset="50%" stop-color="#fde68a" stop-opacity="0.7"/>
+      <stop offset="78%" stop-color="#f5c36c" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#f5c36c" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fam-fade-bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1120" stop-opacity="0"/>
+      <stop offset="48%" stop-color="#0b1120" stop-opacity="0.74"/>
+      <stop offset="100%" stop-color="#0b1120" stop-opacity="1"/>
+    </linearGradient>
+    <filter id="fam-glow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="3.8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="fam-mist" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+
+  <!-- Night Sky & Earth Backdrop -->
+  <rect width="960" height="360" fill="url(#fam-sky)"/>
+  <ellipse cx="475" cy="264" rx="350" ry="96" fill="url(#fam-root-glow)">
+    <animate attributeName="opacity" values="0.74;1;0.74" dur="5.8s" repeatCount="indefinite"/>
+  </ellipse>
+
+  <!-- Distant Ink Hills -->
+  <path d="M0,214 Q165,168 335,190 T690,180 T960,196 L960,216 L0,216 Z" fill="#121f36" opacity="0.76"/>
+
+  <!-- Ancient Banyan Tree Canopy & Trunk (Left-Center Sheltering House) -->
+  <g>
+    <!-- Layered Ink Canopy -->
+    <ellipse cx="385" cy="84" rx="148" ry="52" fill="#14223b" opacity="0.88"/>
+    <ellipse cx="304" cy="108" rx="92" ry="38" fill="#101b30" opacity="0.9"/>
+    <ellipse cx="472" cy="96" rx="108" ry="36" fill="#172744" opacity="0.82"/>
+    <ellipse cx="390" cy="64" rx="96" ry="32" fill="#1c2f4f" opacity="0.75"/>
+    <!-- Delicate Gold Moonlight Rim on Canopy -->
+    <path d="M274,78 Q386,28 518,74" fill="none" stroke="#f5c36c" stroke-width="1" opacity="0.32"/>
+    <!-- Trunk & Branches -->
+    <path d="M352,216 C356,174 358,144 344,112 C338,100 324,94 304,96" fill="none" stroke="#0d1629" stroke-width="20" stroke-linecap="round"/>
+    <path d="M366,216 C364,168 378,132 418,106 C444,90 472,88 500,92" fill="none" stroke="#0d1629" stroke-width="14" stroke-linecap="round"/>
+    <!-- Hanging Aerial Banyan Roots -->
+    <g stroke="#1b2c4a" stroke-width="1.4" fill="none" opacity="0.72">
+      <path d="M286,124 C284,152 288,176 285,204"/>
+      <path d="M312,126 C315,158 310,182 313,210"/>
+      <path d="M432,118 C430,144 434,168 432,188"/>
+      <path d="M454,116 C456,138 452,158 454,174"/>
+    </g>
+  </g>
+
+  <!-- Warm House Under the Banyan Canopy -->
+  <g>
+    <!-- Soft Window Glow Halo -->
+    <circle cx="556" cy="184" r="78" fill="url(#fam-window-halo)">
+      <animate attributeName="opacity" values="0.82;1;0.82" dur="4.6s" repeatCount="indefinite"/>
+    </circle>
+    <!-- House Walls -->
+    <rect x="478" y="160" width="156" height="54" fill="#111c32" stroke="#243759" stroke-width="1"/>
+    <!-- Curved Traditional Eaves Roof -->
+    <path d="M454,164 Q506,154 556,126 Q606,154 658,164 L646,170 Q556,162 466,170 Z" fill="#0d1629" stroke="#f5c36c" stroke-width="0.9" stroke-opacity="0.45"/>
+    <path d="M518,132 Q556,122 594,132" fill="none" stroke="#f5c36c" stroke-width="1.2" opacity="0.55"/>
+    <!-- Glowing Latticed Windows -->
+    <rect x="502" y="172" width="34" height="26" rx="2" fill="#fde68a" filter="url(#fam-glow)"/>
+    <line x1="519" y1="172" x2="519" y2="198" stroke="#8a5a19" stroke-width="1.1"/>
+    <line x1="502" y1="185" x2="536" y2="185" stroke="#8a5a19" stroke-width="1.1"/>
+    <rect x="574" y="172" width="38" height="26" rx="2" fill="#fde68a" filter="url(#fam-glow)"/>
+    <line x1="593" y1="172" x2="593" y2="198" stroke="#8a5a19" stroke-width="1.1"/>
+    <line x1="574" y1="185" x2="612" y2="185" stroke="#8a5a19" stroke-width="1.1"/>
+    <!-- Tiny Eaves Lantern -->
+    <line x1="472" y1="168" x2="472" y2="177" stroke="#f5c36c" stroke-width="0.9"/>
+    <circle cx="472" cy="180" r="3.6" fill="#fff4cc" filter="url(#fam-glow)"/>
+  </g>
+
+  <!-- Ground Horizon Line -->
+  <line x1="110" y1="215" x2="850" y2="215" stroke="url(#fam-ground-line)" stroke-width="1.3"/>
+
+  <!-- Glowing Golden Banyan Roots Cradling Tree & House Below Ground -->
+  <g fill="none" stroke="#f5c36c" stroke-linecap="round" filter="url(#fam-glow)">
+    <!-- Primary Roots Reaching Left -->
+    <path d="M358,215 C322,238 266,256 184,274" stroke-width="2.2" opacity="0.86"/>
+    <path d="M342,226 C298,258 262,286 226,314" stroke-width="1.5" opacity="0.72"/>
+    <path d="M268,254 C236,268 212,284 196,298" stroke-width="1" opacity="0.58"/>
+    <!-- Central Deep Roots -->
+    <path d="M366,215 C374,252 388,284 414,322" stroke-width="1.9" opacity="0.82"/>
+    <path d="M380,248 C416,274 446,294 484,316" stroke-width="1.4" opacity="0.7"/>
+    <!-- Rightward Sweeping Roots Lifting the House Foundation -->
+    <path d="M372,215 C432,236 518,244 612,228 C668,218 712,238 764,264" stroke-width="2.3" opacity="0.92"/>
+    <path d="M472,236 C532,262 608,274 702,296" stroke-width="1.6" opacity="0.78"/>
+    <path d="M558,236 C598,256 632,284 656,314" stroke-width="1.2" opacity="0.65"/>
+    <path d="M498,238 C524,228 548,224 576,220" stroke-width="1.2" opacity="0.72"/>
+    <animate attributeName="opacity" values="0.76;1;0.76" dur="5.2s" repeatCount="indefinite"/>
+  </g>
+  <!-- Root Energy Nodes -->
+  <g fill="#fde68a" filter="url(#fam-glow)">
+    <circle cx="358" cy="224" r="2.6"/>
+    <circle cx="472" cy="236" r="2.2"/>
+    <circle cx="558" cy="236" r="2.4"/>
+    <circle cx="612" cy="228" r="2"/>
+    <circle cx="268" cy="254" r="2"/>
+  </g>
+
+  <!-- Night Sky Stars -->
+  <g fill="#fde68a">
+    <circle cx="156" cy="58" r="1.3" opacity="0.55"/>
+    <circle cx="232" cy="42" r="1" opacity="0.45"/>
+    <circle cx="628" cy="52" r="1.4" opacity="0.6"/>
+    <circle cx="724" cy="74" r="1.2" opacity="0.52"/>
+    <circle cx="826" cy="48" r="1.5" opacity="0.62"/>
+    <circle cx="784" cy="118" r="1" opacity="0.42"/>
+  </g>
+
+  <!-- Bottom Seamless Fade to #0b1120 -->
+  <rect x="0" y="268" width="960" height="92" fill="url(#fam-fade-bottom)"/>
+</svg>

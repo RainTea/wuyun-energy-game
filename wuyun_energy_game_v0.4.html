@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>五運心理能量遊戲 v0.4｜能量學學員版</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg2: #111827;
+      --card: rgba(15, 23, 42, 0.92);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #f5c36c;
+      --gold-soft: rgba(245, 195, 108, 0.16);
+      --yang: #fb923c;
+      --yin: #38bdf8;
+      --c: #a78bfa;
+      --green: #34d399;
+      --red: #f87171;
+      --font-scale: 1;
+    }
+    html.fs-lg { --font-scale: 1.15; }
+    html.fs-xl { --font-scale: 1.3; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    button { touch-action: manipulation; font-family: inherit; }
+    html, body {
+      margin: 0; padding: 0;
+      background: #0b1120;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(167,139,250,0.14), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(56,189,248,0.12), transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(245,195,108,0.10), transparent 45%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      font-size: calc(14px * var(--font-scale));
+    }
+    body.no-scroll { overflow: hidden; }
+    .hidden { display: none !important; }
+
+    /* 特效畫布與微震動 */
+    #fx-canvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      pointer-events: none; z-index: 150;
+    }
+    @keyframes microShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .shake-fx { animation: microShake 0.36s ease; }
+    @keyframes crimsonPulse {
+      0% { box-shadow: 0 0 0 0 rgba(248,113,113,0.55); }
+      100% { box-shadow: 0 0 0 18px rgba(248,113,113,0); }
+    }
+    .crimson-fx { animation: crimsonPulse 0.6s ease-out; }
+    @keyframes goldPulse {
+      0% { box-shadow: 0 0 0 0 rgba(245,195,108,0.6); }
+      100% { box-shadow: 0 0 0 22px rgba(245,195,108,0); }
+    }
+    .gold-fx { animation: goldPulse 0.7s ease-out; }
+
+    .wrap { max-width: 960px; margin: 0 auto; padding: 12px 14px calc(32px + env(safe-area-inset-bottom)); }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(135deg, #1e293b, #312e81, #b45309);
+      border: 1px solid rgba(245,195,108,0.55);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; color: #fde68a;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; color: #fff; white-space: nowrap; }
+    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; gap: 5px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+    .btn-sm {
+      background: rgba(30,41,59,0.92); color: #e2e8f0; border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-sm:active { transform: scale(0.97); }
+    .btn-sm.gold { border-color: rgba(245,195,108,0.5); color: #fde68a; background: rgba(245,195,108,0.12); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; margin-bottom: 12px; position: relative; overflow: hidden;
+    }
+    .gold-card {
+      background: linear-gradient(135deg, rgba(245,195,108,0.15), rgba(15,23,42,0.95));
+      border: 1px solid rgba(245,195,108,0.55);
+      border-radius: 18px; padding: 16px; margin-bottom: 12px; position: relative; overflow: hidden;
+    }
+    .art-banner {
+      position: relative; width: calc(100% + 32px); margin: -16px -16px 12px;
+      height: 132px; overflow: hidden; background: #0b1120;
+    }
+    .art-banner img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.6s ease, opacity 0.35s ease;
+    }
+    .art-banner::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(11,17,32,0.08) 0%, rgba(11,17,32,0.35) 55%, rgba(15,23,42,0.98) 100%);
+      pointer-events: none;
+    }
+    .art-banner-cover { height: 165px; }
+    .art-overlay-badge {
+      position: absolute; left: 12px; bottom: 8px; z-index: 2;
+      display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+    }
+
+    .hero-badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(245,195,108,0.16); border: 1px solid rgba(245,195,108,0.45);
+      color: #fde68a; font-size: 11px; font-weight: 700;
+    }
+    h1 { font-size: calc(20px * var(--font-scale)); margin: 0 0 8px; line-height: 1.3; color: #fff; }
+    h2 { font-size: calc(17px * var(--font-scale)); margin: 0 0 6px; line-height: 1.32; color: #fff; }
+    h3 { font-size: calc(14px * var(--font-scale)); margin: 0 0 8px; color: #e2e8f0; }
+    .muted { color: var(--muted); font-size: calc(12.5px * var(--font-scale)); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .grid-main { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 820px) { .grid-main { grid-template-columns: 1.45fr 1fr; align-items: start; } }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .pill {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: rgba(30,41,59,0.92); border: 1px solid var(--border); color: #cbd5e1;
+    }
+    .pill.pos { color: #6ee7b7; border-color: rgba(52,211,153,0.45); background: rgba(16,185,129,0.16); }
+    .pill.neg { color: #fca5a5; border-color: rgba(248,113,113,0.45); background: rgba(239,68,68,0.16); }
+    .pill.gold { color: #fde68a; border-color: rgba(245,195,108,0.55); background: rgba(245,195,108,0.18); }
+    .pill.purple { color: #ddd6fe; border-color: rgba(167,139,250,0.5); background: rgba(167,139,250,0.16); }
+
+    .btn-primary {
+      width: 100%; padding: 13px 16px; border-radius: 14px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #b45309, #d97706, #f59e0b); color: #0b1120;
+      font-size: calc(15px * var(--font-scale)); font-weight: 800;
+      box-shadow: 0 6px 20px rgba(245,158,11,0.25);
+    }
+    .btn-primary.indigo {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff;
+      box-shadow: 0 6px 20px rgba(99,102,241,0.25);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-breathe {
+      width: 100%; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.45);
+      color: #bae6fd; font-size: 12.5px; font-weight: 700; margin-top: 8px;
+    }
+    .btn-breathe:disabled { opacity: 0.38; cursor: not-allowed; }
+    .btn-super-book {
+      width: 100%; padding: 9px 12px; border-radius: 12px; cursor: pointer; margin-bottom: 8px;
+      background: linear-gradient(135deg, rgba(245,195,108,0.22), rgba(167,139,250,0.18));
+      border: 1px solid rgba(245,195,108,0.65); color: #fef3c7;
+      font-size: 12.5px; font-weight: 700; text-align: left;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    /* 投胎降生區 */
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+    }
+    .mode-chip {
+      padding: 10px 8px; border-radius: 12px; cursor: pointer; text-align: center;
+      background: rgba(15,23,42,0.85); border: 1px solid var(--border); color: #cbd5e1;
+      transition: all 0.15s;
+    }
+    .mode-chip.active {
+      border-color: var(--gold); background: rgba(245,195,108,0.16); color: #fef3c7;
+    }
+    .mode-chip strong { display: block; font-size: 13.5px; }
+    .mode-chip span { font-size: 11px; color: var(--muted); }
+
+    .destiny-ring {
+      width: 86px; height: 86px; margin: 12px auto; border-radius: 50%;
+      border: 2px dashed rgba(245,195,108,0.7);
+      display: flex; align-items: center; justify-content: center; font-size: 34px;
+      background: radial-gradient(circle, rgba(245,195,108,0.22), rgba(15,23,42,0.9));
+      animation: spinSlow 2.6s linear infinite;
+    }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .destiny-ring span { animation: spinRev 2.6s linear infinite; display: inline-block; }
+    @keyframes spinRev { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+
+    .reinc-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 10px 0; }
+    .reinc-bar-item { display: flex; align-items: center; gap: 6px; font-size: 11.5px; }
+    .reinc-bar-item:last-child { grid-column: 1 / -1; }
+    .reinc-bar-label { width: 30px; color: #cbd5e1; font-weight: 600; flex-shrink: 0; }
+    .reinc-bar-track { flex: 1; height: 7px; border-radius: 999px; background: rgba(148,163,184,0.16); overflow: hidden; }
+    .reinc-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .reinc-bar-val { width: 24px; text-align: right; font-weight: 700; font-size: 11.5px; }
+
+    .quick-nav-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px;
+    }
+    .quick-nav-btn {
+      padding: 9px 6px; border-radius: 12px; cursor: pointer; text-align: center;
+      background: rgba(30,41,59,0.85); border: 1px solid var(--border); color: #e2e8f0;
+      font-size: 12px; font-weight: 700;
+    }
+    .unclaimed-bar {
+      margin-top: 10px; padding: 7px 10px; border-radius: 10px;
+      background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3);
+      font-size: 11.5px; color: #fecaca; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* 選項按鈕 */
+    .opt-btn {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 13px; margin-bottom: 7px;
+      background: rgba(15,23,42,0.88); border: 1px solid rgba(148,163,184,0.24);
+      color: #f8fafc; cursor: pointer; display: flex; align-items: flex-start; gap: 9px;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: rgba(245,195,108,0.65); background: rgba(30,41,59,0.95); }
+    .opt-btn:active:not(:disabled) { transform: scale(0.99); }
+    .opt-btn:disabled { opacity: 0.44; cursor: not-allowed; }
+    .opt-num {
+      min-width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0; margin-top: 1px;
+      background: rgba(148,163,184,0.18); color: #cbd5e1;
+      font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .opt-body { flex: 1; min-width: 0; }
+    .opt-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 2px; }
+    .opt-meta:empty { display: none; }
+    .opt-tag { font-size: 10.5px; font-weight: 700; padding: 1.5px 7px; border-radius: 6px; }
+    .tag-a { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .tag-b { background: rgba(251,146,60,0.2); color: #fdba74; }
+    .tag-c { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+    .tag-d { background: rgba(245,195,108,0.26); color: #fde68a; }
+    .tag-trap { background: rgba(168,85,247,0.24); color: #e9d5ff; }
+    .opt-text { font-size: calc(13.2px * var(--font-scale)); line-height: 1.4; color: #f8fafc; }
+
+    .meter-row { margin-bottom: 9px; }
+    .meter-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+    .meter-track { height: 8px; border-radius: 999px; background: rgba(148,163,184,0.16); overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    .debuff-box {
+      padding: 6px 10px; border-radius: 10px; margin-bottom: 8px;
+      background: rgba(239,68,68,0.13); border: 1px solid rgba(248,113,113,0.4);
+      font-size: 11.5px; color: #fecaca; cursor: pointer;
+    }
+    .fb-box {
+      margin-top: 10px; padding: 14px; border-radius: 14px;
+      background: rgba(15,23,42,0.96); border: 1px solid rgba(245,195,108,0.5);
+    }
+
+    /* 手機版專屬元素 */
+    .mobile-only { display: none !important; }
+    .drawer-header, .drawer-footer-actions, .fb-sheet-handle { display: none; }
+    .drawer-backdrop, .fb-backdrop {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.74);
+      -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+      z-index: 55; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .drawer-backdrop.open, .fb-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    @media (max-width: 819px) {
+      .mobile-only { display: flex !important; }
+      .wrap { padding: 8px 11px calc(14px + env(safe-area-inset-bottom)); }
+      body.is-playing .topbar { display: none; }
+      body.is-playing .wrap { padding-top: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+
+      .mobile-hud {
+        position: sticky; top: 0; z-index: 40;
+        margin: 0 -11px 7px;
+        padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
+        background: rgba(11,17,32,0.93);
+        -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(245,195,108,0.24);
+        align-items: center; justify-content: space-between; gap: 5px;
+      }
+      .hud-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
+      .hud-id { font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 88px; }
+      .hud-stage { font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 999px; background: rgba(245,195,108,0.18); color: #fde68a; border: 1px solid rgba(245,195,108,0.45); flex-shrink: 0; }
+      .hud-meters {
+        display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+        background: rgba(15,23,42,0.88); border: 1px solid var(--border);
+        border-radius: 999px; padding: 3px 7px; font-size: 11px; font-weight: 700;
+      }
+      .hud-actions { display: flex; gap: 4px; flex-shrink: 0; }
+      .hud-btn {
+        height: 29px; padding: 0 7px; border-radius: 9px; cursor: pointer;
+        background: rgba(30,41,59,0.95); border: 1px solid var(--border);
+        color: #e2e8f0; font-size: 11.5px; font-weight: 700;
+        display: inline-flex; align-items: center; gap: 2px; position: relative;
+      }
+      .hud-btn.breathe { background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45); color: #bae6fd; }
+      .hud-btn:disabled { opacity: 0.36; }
+      .hud-dot { position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); border: 1.5px solid #0b1120; }
+
+      .stage-card { padding: 12px 11px 7px; margin-bottom: 0; border-radius: 16px; }
+      .stage-card .art-banner { width: calc(100% + 22px); margin: -12px -11px 8px; height: 84px; }
+      .stage-card #stage-progress { display: none; }
+      .stage-card #event-title { font-size: calc(15.5px * var(--font-scale)); margin-bottom: 4px; }
+      .stage-card #event-desc { font-size: calc(12.2px * var(--font-scale)); line-height: 1.42; margin: 0 0 8px; }
+      .opt-btn { padding: 7.5px 9px; margin-bottom: 6px; border-radius: 11px; }
+      .opt-text { font-size: calc(12.3px * var(--font-scale)); line-height: 1.35; }
+
+      .game-side-col {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 65;
+        max-height: 84dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+        background: #0f172a; border-top: 1px solid rgba(245,195,108,0.45);
+        border-radius: 22px 22px 0 0; padding: 12px 14px calc(16px + env(safe-area-inset-bottom));
+        transform: translateY(106%); transition: transform 0.26s cubic-bezier(0.22,1,0.36,1);
+        box-shadow: 0 -12px 40px rgba(0,0,0,0.7);
+      }
+      .game-side-col.drawer-open { transform: translateY(0); }
+      .drawer-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border); }
+      .drawer-footer-actions { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 8px; margin-top: 6px; }
+
+      #feedback-box.fb-box {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; margin: 0;
+        border-radius: 22px 22px 0 0; padding: 10px 15px calc(16px + env(safe-area-inset-bottom));
+        background: rgba(15,23,42,0.98); border: none; border-top: 1px solid rgba(245,195,108,0.65);
+        box-shadow: 0 -10px 36px rgba(0,0,0,0.75);
+        max-height: 82dvh; overflow-y: auto;
+        animation: fbUp 0.22s cubic-bezier(0.22,1,0.36,1);
+      }
+      .fb-sheet-handle { display: block; width: 38px; height: 4px; border-radius: 999px; background: rgba(148,163,184,0.38); margin: 0 auto 8px; }
+    }
+    @keyframes fbUp { from { transform: translateY(100%); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+
+    /* Modal 彈窗系統 */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.84); z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+      -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+    }
+    .modal {
+      width: 100%; max-width: 440px; max-height: 86dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      background: #0f172a; border: 1px solid rgba(245,195,108,0.45);
+      border-radius: 20px; padding: 18px 16px;
+    }
+    .breath-orb {
+      width: 100px; height: 100px; margin: 14px auto; border-radius: 50%;
+      background: radial-gradient(circle, rgba(56,189,248,0.55), rgba(245,195,108,0.16));
+      border: 2px solid rgba(125,211,252,0.75);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 800; color: #e0f2fe;
+      animation: pulseOrb 3s ease-in-out infinite;
+    }
+    @keyframes pulseOrb {
+      0%, 100% { transform: scale(0.92); box-shadow: 0 0 12px rgba(56,189,248,0.25); }
+      50% { transform: scale(1.12); box-shadow: 0 0 34px rgba(245,195,108,0.45); }
+    }
+    .light-note-quote {
+      margin: 10px 0; padding: 10px 12px; border-radius: 12px;
+      background: rgba(245,195,108,0.12); border: 1px solid rgba(245,195,108,0.35);
+      font-size: 12.5px; color: #fef3c7; text-align: left;
+    }
+    .radar-wrap { display: flex; justify-content: center; align-items: center; min-height: 190px; }
+    .step-dots { display: flex; gap: 5px; margin-bottom: 10px; flex-wrap: wrap; }
+    .step-dot { font-size: 11px; padding: 3px 8px; border-radius: 8px; background: rgba(30,41,59,0.9); color: var(--muted); border: 1px solid var(--border); }
+    .step-dot.active { background: rgba(245,195,108,0.22); color: #fef3c7; border-color: var(--gold); font-weight: 700; }
+    .step-dot.done { background: rgba(52,211,153,0.18); color: #6ee7b7; border-color: rgba(52,211,153,0.45); }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    @media (min-width: 560px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-box { background: rgba(15,23,42,0.86); border: 1px solid var(--border); border-radius: 12px; padding: 9px; text-align: center; }
+
+    .input-field {
+      width: 100%; padding: 10px 12px; border-radius: 11px; margin-top: 6px;
+      background: rgba(15,23,42,0.95); border: 1px solid rgba(148,163,184,0.35);
+      color: #fff; font-size: 13.5px; font-family: inherit;
+    }
+    .tab-row { display: flex; gap: 6px; margin-bottom: 10px; }
+    .tab-btn {
+      flex: 1; padding: 8px; border-radius: 10px; cursor: pointer;
+      background: rgba(30,41,59,0.85); border: 1px solid var(--border);
+      color: var(--muted); font-size: 12px; font-weight: 700;
+    }
+    .tab-btn.active { background: rgba(245,195,108,0.18); border-color: var(--gold); color: #fef3c7; }
+    .hall-item {
+      padding: 11px 12px; border-radius: 13px; margin-bottom: 8px;
+      background: rgba(30,41,59,0.72); border: 1px solid var(--border);
+    }
+    .btn-candle {
+      padding: 4px 10px; border-radius: 999px; cursor: pointer; font-size: 11.5px; font-weight: 700;
+      background: rgba(245,195,108,0.14); border: 1px solid rgba(245,195,108,0.45); color: #fde68a;
+    }
+    .btn-candle.lit { background: rgba(245,195,108,0.32); border-color: #fde68a; }
+    .marquee-box {
+      overflow: hidden; white-space: nowrap; padding: 8px 10px; border-radius: 10px; margin-bottom: 10px;
+      background: linear-gradient(90deg, rgba(245,195,108,0.16), rgba(167,139,250,0.14));
+      border: 1px solid rgba(245,195,108,0.4); font-size: 12.5px; color: #fef3c7;
+    }
+    .marquee-track { display: inline-block; padding-left: 100%; animation: marqueeRun 8s linear infinite; }
+    @keyframes marqueeRun { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+    .disclaimer { font-size: 11px; color: #64748b; text-align: center; margin-top: 12px; }
+    .toast {
+      position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+      background: #f5c36c; color: #0b1120; font-weight: 800; font-size: 13px;
+      padding: 9px 18px; border-radius: 999px; z-index: 200; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">五</div>
+        <div>
+          <div class="brand-title">五運心理能量遊戲 v0.4</div>
+          <div class="brand-sub">能量學學員版・80 億分之一隨機降生</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-font" type="button" class="btn-sm" title="切換字體大小">Aa 標準</button>
+        <button id="btn-sound" type="button" class="btn-sm">🔊 音效</button>
+        <button id="btn-restart-top" type="button" class="btn-sm hidden">↺ 放棄此世</button>
+      </div>
+    </header>
+
+    <!-- INTRO VIEW -->
+    <section id="view-intro">
+      <div class="card">
+        <div class="art-banner art-banner-cover">
+          <img src="assets/card_cover.jpg" onerror="this.onerror=null;this.src='assets/card_cover.svg'" alt="冰山上與冰山下的心海光景" />
+          <div class="art-overlay-badge">
+            <span class="hero-badge">🌊 能量學學員版 v0.4</span>
+            <span class="pill purple">48 種隨機業力命盤</span>
+          </div>
+        </div>
+
+        <h1>投胎不能挑牌，<br/>起心動念才是你的轉運開關</h1>
+        <p class="muted" style="margin:0 0 12px;">
+          一切皆由天時與運氣降生——無法自選國家與出身，抽到哪一生就得承接哪一生。
+          作答前不顯示對錯標籤、混入「蠟燭人生／陰性控制／靈性逃避」陷阱，並穿插冰山下起心動念追問、24h 超級觀心書、郵差回馬槍與無常黑天鵝。
+        </p>
+
+        <div class="mode-switch">
+          <button type="button" id="mode-10" class="mode-chip active">
+            <strong>⚡ 10 關精煉試煉</strong>
+            <span>約 5 分鐘・含黑天鵝與觀心儀式</span>
+          </button>
+          <button type="button" id="mode-20" class="mode-chip">
+            <strong>🌌 20 關全境修行</strong>
+            <span>約 9 分鐘・完整業力長程考驗</span>
+          </button>
+        </div>
+
+        <button id="btn-descend" type="button" class="btn-primary">🎲 80 億分之一・降生此世</button>
+
+        <div id="unclaimed-bar" class="unclaimed-bar hidden">
+          <span>✉️ 未簽收的郵差信（中途放棄累積）</span>
+          <strong id="unclaimed-count">0 封</strong>
+        </div>
+
+        <div class="quick-nav-row">
+          <button id="btn-open-board" type="button" class="quick-nav-btn">🏆 觀心排行榜</button>
+          <button id="btn-open-hall" type="button" class="quick-nav-btn">🕯️ 觀心共鳴館</button>
+          <button id="btn-open-codex" type="button" class="quick-nav-btn">📖 輪迴圖鑑</button>
+        </div>
+      </div>
+      <div class="disclaimer">本遊戲為能量學學員日常覺察與親證練習模擬，非醫療診斷、心理治療或財務投資建議。</div>
+    </section>
+
+    <!-- BIRTH REVEAL MODAL（降生定格儀式，不可重抽） -->
+    <div id="modal-birth" class="modal-bg hidden">
+      <div class="modal" style="text-align:center;">
+        <div id="birth-rolling">
+          <span class="hero-badge">🌌 80 億分之一・因緣聚合中</span>
+          <div class="destiny-ring"><span id="birth-spin-flag">🌍</span></div>
+          <p class="muted">正在穿越國界、宗教民情與三貴人原生家庭…</p>
+        </div>
+        <div id="birth-revealed" class="hidden" style="text-align:left;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div id="br-flag" style="font-size:36px;line-height:1;">🌍</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong id="br-country" style="font-size:16px;color:#fff;"></strong>
+                <span id="br-diff" class="pill gold"></span>
+              </div>
+              <div id="br-family" class="muted" style="font-size:12px;color:#fde68a;"></div>
+            </div>
+          </div>
+          <p id="br-culture" class="muted" style="margin:0 0 6px;font-size:12px;"></p>
+          <div style="padding:8px 10px;border-radius:10px;background:rgba(30,41,59,0.85);border-left:3px solid var(--gold);margin-bottom:8px;font-size:12.5px;color:#e2e8f0;" id="br-flavor"></div>
+          <div style="font-size:11.5px;color:#c4b5fd;margin-bottom:6px;" id="br-root"></div>
+          <div id="br-energy-row" style="display:flex;gap:6px;margin-bottom:6px;"></div>
+          <div id="br-bars" class="reinc-bars"></div>
+          <p class="muted" style="font-size:11px;margin:4px 0 10px;">⚠️ 此世命盤已定，無法重抽；唯有走完或親證轉頻，方能翻轉五運。</p>
+          <button id="btn-accept-life" type="button" class="btn-primary">承接此世，開始修煉 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME VIEW -->
+    <section id="view-game" class="hidden">
+      <div id="mobile-hud" class="mobile-hud mobile-only">
+        <div class="hud-left">
+          <span id="hud-id" class="hud-id">🌍 此世</span>
+          <span id="hud-stage" class="hud-stage">1/10</span>
+        </div>
+        <div class="hud-meters">
+          <span style="color:var(--yang);">☀️<span id="hud-yang">50</span></span>
+          <span style="color:var(--yin);">🌊<span id="hud-yin">50</span></span>
+          <span id="hud-c-wrap" style="color:var(--c);">🔮<span id="hud-c">50</span></span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-hud-breathe" type="button" class="hud-btn breathe">🫁<span id="hud-breathe-left">3</span></button>
+          <button id="btn-hud-status" type="button" class="hud-btn">📊<span id="hud-debuff-dot" class="hud-dot hidden"></span></button>
+        </div>
+      </div>
+
+      <div id="debuff-banner" class="debuff-box hidden"></div>
+
+      <div class="grid-main">
+        <div>
+          <div id="stage-card" class="card stage-card">
+            <div class="art-banner">
+              <img id="stage-art" src="assets/card_body.jpg" alt="情境水墨牌卡" />
+              <div class="art-overlay-badge">
+                <span id="stage-progress" class="pill gold">第 1 / 10 關</span>
+                <span id="stage-fortune" class="pill">身體運</span>
+                <span id="resonance-badge" class="pill pos hidden">⚡ 高頻共振 ×2</span>
+              </div>
+            </div>
+
+            <button id="btn-super-book" type="button" class="btn-super-book hidden">
+              <span>📜 <strong>24h 超級觀心書止血</strong>（趁壞種子還沒傳上業力帳本）</span>
+              <span class="pill gold" id="super-book-left">剩 2 次</span>
+            </button>
+
+            <h2 id="event-title">載入中…</h2>
+            <p id="event-desc" class="muted" style="color:#cbd5e1;margin:0 0 10px;"></p>
+            <div id="options-container"></div>
+
+            <div id="fb-backdrop" class="fb-backdrop"></div>
+            <div id="feedback-box" class="fb-box hidden">
+              <div class="fb-sheet-handle"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+                  <span id="fb-stage" class="pill gold"></span>
+                  <span id="fb-trap" class="pill purple hidden"></span>
+                </div>
+                <span id="fb-emo" class="muted" style="font-size:11.5px;"></span>
+              </div>
+              <div id="fb-deltas" class="pill-row" style="margin:6px 0 8px;"></div>
+              <p id="fb-text" style="font-size:calc(13px * var(--font-scale));color:#e2e8f0;margin:4px 0 8px;"></p>
+              <p id="fb-motive-note" class="hidden" style="font-size:12px;color:#fde68a;background:rgba(245,195,108,0.12);padding:7px 9px;border-radius:9px;margin:0 0 10px;"></p>
+              <button id="btn-next" type="button" class="btn-primary">進入下一關 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="drawer-backdrop" class="drawer-backdrop"></div>
+        <aside id="status-drawer" class="game-side-col">
+          <div class="drawer-header">
+            <div>
+              <strong id="drawer-profile-title" style="font-size:14px;color:#fff;">📊 即時能量與五運狀態</strong>
+              <div id="drawer-debuff-summary" class="muted" style="font-size:11px;margin-top:2px;">目前無壞種子債務 ✨</div>
+            </div>
+            <button id="btn-drawer-close" type="button" class="btn-sm">✕ 回到題目</button>
+          </div>
+
+          <div class="card">
+            <h3>即時能量儀表板</h3>
+            <div class="meter-row">
+              <div class="meter-head"><span>☀️ 陽能量（做・行動力）</span><strong id="val-yang" style="color:var(--yang);">50</strong></div>
+              <div class="meter-track"><div id="bar-yang" class="meter-fill" style="width:50%;background:var(--yang);"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-head"><span>🌊 陰能量（受・承載力）</span><strong id="val-yin" style="color:var(--yin);">50</strong></div>
+              <div class="meter-track"><div id="bar-yin" class="meter-fill" style="width:50%;background:var(--yin);"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-head"><span>🔮 C 圈覺察（70 解鎖 D 層）</span><strong id="val-c" style="color:var(--c);">50</strong></div>
+              <div class="meter-track"><div id="bar-c" class="meter-fill" style="width:50%;background:var(--c);"></div></div>
+            </div>
+            <div id="drawer-root-info" class="muted" style="font-size:11.5px;margin-top:6px;"></div>
+            <div id="drawer-fragments" class="pill-row"></div>
+            <button id="btn-breathe" type="button" class="btn-breathe">🫁 停步深呼吸救援（剩 3 次｜C圈 +10）</button>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3 style="margin:0;">五運能量雷達</h3>
+              <span id="val-avg" class="muted">平均 50</span>
+            </div>
+            <div id="live-radar" class="radar-wrap"></div>
+            <div id="fortune-pills" class="pill-row"></div>
+          </div>
+
+          <div class="drawer-footer-actions">
+            <button id="btn-drawer-font" type="button" class="btn-sm">Aa 字體</button>
+            <button id="btn-drawer-restart" type="button" class="btn-sm">↺ 放棄此世</button>
+            <button id="btn-drawer-back" type="button" class="btn-primary" style="padding:8px 10px;font-size:12px;">回到題目</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PAUSE RITUAL VIEW -->
+    <section id="view-pause" class="hidden">
+      <div class="gold-card">
+        <span class="hero-badge">🧘 觀心暫停點・痛的參解六步驟</span>
+        <h2 style="margin-top:6px;">暫停一下，把剛才的波動轉成覺察</h2>
+        <p class="muted" style="margin:0 0 10px;">完成六步驟可回補 C 圈與陰能量、清除一筆壞種子債務，並透過寬恕／懺悔回收遺落的靈魂碎片。</p>
+        <div id="pause-steps-bar" class="step-dots"></div>
+        <div id="pause-step-content"></div>
+        <div id="pause-done-box" class="hidden" style="margin-top:12px;">
+          <p id="pause-done-msg" style="color:#fde68a;font-size:14px;font-weight:700;margin-bottom:10px;"></p>
+          <button id="btn-pause-continue" type="button" class="btn-primary">帶著清醒回到此世 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUMMARY VIEW -->
+    <section id="view-summary" class="hidden">
+      <div id="glimmer-marquee" class="marquee-box hidden">
+        <span id="glimmer-marquee-track" class="marquee-track"></span>
+      </div>
+
+      <div class="gold-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <span class="hero-badge">✨ 終局體檢・16 種能量紋理復盤卡</span>
+          <span id="end-score-pill" class="pill gold">綜合覺察總分 0</span>
+        </div>
+        <h1 id="end-texture-title" style="color:#fde68a;margin-bottom:4px;">紋理載入中</h1>
+        <div id="end-origin-line" class="muted" style="margin-bottom:8px;color:#ddd6fe;"></div>
+        <p id="end-texture-desc" style="font-size:13.5px;color:#e2e8f0;margin:0 0 10px;"></p>
+        <div id="end-badges-row" class="pill-row" style="margin-bottom:10px;"></div>
+
+        <div id="end-self-line-box" class="hidden" style="padding:9px 12px;border-radius:11px;background:rgba(167,139,250,0.14);border:1px solid rgba(167,139,250,0.4);margin-bottom:10px;font-size:13px;color:#ede9fe;">
+          💬 <strong>你留給此刻自己的話：</strong><span id="end-self-line-text"></span>
+        </div>
+
+        <div style="padding:11px 13px;border-radius:12px;background:rgba(15,23,42,0.82);border:1px solid rgba(245,195,108,0.4);margin-bottom:8px;">
+          <div style="font-size:11.5px;font-weight:700;color:#fde68a;margin-bottom:3px;">📓 今晚 1 題專屬觀心書（依本局盲點生成）</div>
+          <div id="end-guanshin-q" style="font-size:13px;color:#f8fafc;"></div>
+        </div>
+        <div style="padding:11px 13px;border-radius:12px;background:rgba(15,23,42,0.82);border:1px solid rgba(52,211,153,0.4);">
+          <div style="font-size:11.5px;font-weight:700;color:#6ee7b7;margin-bottom:3px;">📌 明天 24 小時微親證動作</div>
+          <div id="end-rx" style="font-size:13px;color:#f8fafc;"></div>
+        </div>
+
+        <!-- 高分自願留名排行榜提示 -->
+        <div id="hof-prompt" class="hidden" style="margin-top:12px;padding:12px;border-radius:13px;background:linear-gradient(135deg,rgba(245,195,108,0.2),rgba(99,102,241,0.16));border:1px solid rgba(245,195,108,0.6);">
+          <div style="font-size:13px;font-weight:800;color:#fef3c7;margin-bottom:6px;">✨ 恭喜進入觀心殿堂，是否留下暱稱登錄排行榜並傳光？</div>
+          <input id="hof-nick" class="input-field" maxlength="12" placeholder="輸入暱稱（1～12 字，請勿填真名或電話，留空則為匿名旅人）" />
+          <input id="hof-note" class="input-field" maxlength="25" placeholder="選填一句傳光留語（限 25 字，將隨機出現在他人深呼吸畫面）" />
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button id="btn-hof-submit" type="button" class="btn-primary" style="flex:1.4;padding:10px;font-size:13px;">🕯️ 登錄排行榜並傳光</button>
+            <button id="btn-hof-skip" type="button" class="btn-sm" style="flex:0.8;">僅本機保存</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="text-align:center;">五運能量雷達</h3>
+          <div id="end-fortune-radar" class="radar-wrap"></div>
+        </div>
+        <div class="card">
+          <h3 style="text-align:center;">五軸實踐雷達（品質・珍惜・累積・落地・體運）</h3>
+          <div id="end-axis-radar" class="radar-wrap"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>本局抉擇分佈與照見盲點</h3>
+        <div id="end-stats-grid" class="stat-grid"></div>
+        <div id="end-traps-row" class="pill-row" style="margin-top:10px;"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <button id="btn-copy-report" type="button" class="btn-sm gold" style="flex:1;padding:11px;">📋 複製復盤卡</button>
+          <button id="btn-sum-hall" type="button" class="btn-sm" style="flex:1;padding:11px;">🕯️ 觀心共鳴館</button>
+          <button id="btn-play-again" type="button" class="btn-primary" style="flex:1.2;padding:11px;">🎲 下一世投胎</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ICEBERG MOTIVE SUB-QUESTION MODAL（冰山下起心動念二段追問） -->
+  <div id="modal-motive" class="modal-bg hidden">
+    <div class="modal">
+      <span class="hero-badge">🧊 冰山下追問・親證在心不在相</span>
+      <h3 style="color:#fde68a;margin:8px 0 4px;" id="motive-prompt">做這個決定時，你內心最底層真實的起心動念是？</h3>
+      <p class="muted" style="margin:0 0 10px;font-size:12px;">同樣的外在行為，起心動念不同，種下的種子完全相反。</p>
+      <div id="motive-choices"></div>
+    </div>
+  </div>
+
+  <!-- 24H SUPER GUANSHIN BOOK MODAL（24 小時超級觀心書止血） -->
+  <div id="modal-super-book" class="modal-bg hidden">
+    <div class="modal">
+      <span class="hero-badge">📜 24 小時超級觀心書・業力止血</span>
+      <h3 style="color:#fde68a;margin:8px 0 6px;">在壞種子滿 24 小時進入業力帳本前，誠實照見它</h3>
+      <p id="sb-desc" class="muted" style="margin:0 0 10px;"></p>
+      <div id="sb-choices"></div>
+      <button id="btn-sb-cancel" type="button" class="btn-sm" style="width:100%;margin-top:6px;">先不寫，繼續前行</button>
+    </div>
+  </div>
+
+  <!-- GOLDEN GLIMMER MODAL（金色微光時刻） -->
+  <div id="modal-glimmer" class="modal-bg hidden">
+    <div class="modal" style="text-align:center;">
+      <div class="art-banner" style="width:calc(100% + 32px);margin:-18px -16px 12px;height:120px;">
+        <img src="assets/card_glimmer.jpg" onerror="this.onerror=null;this.src='assets/card_glimmer.svg'" alt="金色微光" />
+      </div>
+      <span class="hero-badge">✨ 金色微光時刻</span>
+      <h2 id="glimmer-title" style="color:#fde68a;margin:8px 0 6px;"></h2>
+      <p id="glimmer-text" style="font-size:13.5px;color:#e2e8f0;margin:0 0 10px;"></p>
+      <div class="pill-row" style="justify-content:center;margin-bottom:12px;">
+        <span class="pill pos">🌊 陰能量 +3</span>
+        <span class="pill gold">🔮 C 圈 +2</span>
+      </div>
+      <button id="btn-glimmer-ok" type="button" class="btn-primary">收下這道微光 →</button>
+    </div>
+  </div>
+
+  <!-- BREATHE MODAL（含他人傳光留語） -->
+  <div id="modal-breathe" class="modal-bg hidden">
+    <div class="modal" style="text-align:center;">
+      <h2 style="color:#bae6fd;">🫁 停步深呼吸救援</h2>
+      <p id="breath-guide" class="muted" style="margin:4px 0;">慢慢吸氣 3 秒，把注意力從 B 圈帶回胸口…</p>
+      <div id="breath-timer" class="breath-orb">3</div>
+      <div id="breath-light-note" class="light-note-quote"></div>
+      <button id="btn-breath-done" type="button" class="btn-primary hidden">完成深呼吸（C 圈 +10）</button>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD MODAL -->
+  <div id="modal-board" class="modal-bg hidden">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:#fde68a;">🏆 觀心殿堂排行榜</h3>
+        <button type="button" class="btn-sm" onclick="closeModal('modal-board')">✕</button>
+      </div>
+      <div class="tab-row">
+        <button type="button" id="tab-b10" class="tab-btn active">⚡ 10 關精煉榜</button>
+        <button type="button" id="tab-b20" class="tab-btn">🌌 20 關全境榜</button>
+      </div>
+      <div id="board-status-note" class="muted" style="font-size:11px;margin-bottom:8px;"></div>
+      <div id="board-list"></div>
+    </div>
+  </div>
+
+  <!-- RESONANCE HALL MODAL（觀心共鳴館＋點一盞光） -->
+  <div id="modal-hall" class="modal-bg hidden">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:#fde68a;">🕯️ 觀心共鳴館</h3>
+        <button type="button" class="btn-sm" onclick="closeModal('modal-hall')">✕</button>
+      </div>
+      <p class="muted" style="margin:0 0 10px;font-size:12px;">翻閱其他學員在痛的參解第 6 步留給自己的話，點一盞光彼此照亮。</p>
+      <div id="hall-list"></div>
+    </div>
+  </div>
+
+  <!-- REINCARNATION CODEX & PAST LIVES MODAL（輪迴圖鑑＋前世紀錄） -->
+  <div id="modal-codex" class="modal-bg hidden">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:#fde68a;">📖 輪迴圖鑑與前世紀錄</h3>
+        <button type="button" class="btn-sm" onclick="closeModal('modal-codex')">✕</button>
+      </div>
+      <div id="codex-summary" class="stat-grid" style="margin-bottom:10px;"></div>
+      <div style="font-size:12px;font-weight:700;color:#e9d5ff;margin-bottom:4px;">已照見的隱形盲點</div>
+      <div id="codex-traps" class="pill-row" style="margin-bottom:12px;"></div>
+      <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:6px;">最近 10 世前世紀錄</div>
+      <div id="codex-history"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // GAS 後端網址：請將部署好的 Google Apps Script Web App (/exec) URL 貼在這裡
+    // 留空時自動啟用「本機＋範例資料降級模式」，離線也能完整運作排行榜與共鳴館！
+    // =========================================================================
+    const GAS_API_URL = '';
+
+    const LS_KEY_HISTORY = 'wuyun_v04_history';
+    const LS_KEY_CODEX = 'wuyun_v04_codex';
+    const LS_KEY_UNCLAIMED = 'wuyun_v04_unclaimed';
+    const LS_KEY_LIT = 'wuyun_v04_lit_ids';
+    const LS_KEY_LOCAL_BOARD = 'wuyun_v04_local_board';
+    const LS_KEY_LOCAL_HALL = 'wuyun_v04_local_hall';
+
+    const SAMPLE_BOARD = [
+      { record_id:'R001', mode:'10關', nickname:'晨光旅人', score_total:84.5, c_circle:82, texture_name:'澄明定海紋', badge:'零債通關者', light_note:'先停三秒，情緒就會自己讓出一條路。', lights_count:6 },
+      { record_id:'R002', mode:'20關', nickname:'踏實行者', score_total:81.2, c_circle:78, texture_name:'破曉微光紋', badge:'暴風眼定錨者', light_note:'今天不急著證明對錯，先把家人的話聽完。', lights_count:5 },
+      { record_id:'R003', mode:'10關', nickname:'靜水無波', score_total:78.6, c_circle:75, texture_name:'外圓內方紋', badge:'傳光者', light_note:'肯吃向上的苦，苦一下子；逃避，苦一輩子。', lights_count:8 }
+    ];
+    const SAMPLE_HALL = [
+      { entry_id:'H001', texture_name:'澄明定海紋', self_line:'原來我一直以為的善良，其實是怕不被愛的蠟燭人生。今晚先照顧好自己。', lights_count:9 },
+      { entry_id:'H002', texture_name:'暴風定錨紋', self_line:'郵差只是送信的人，不再跟郵差吵架，把信簽收下來修自己。', lights_count:7 },
+      { entry_id:'H003', texture_name:'破曉微光紋', self_line:'親證在心不在相，明天把手機放客廳，早睡二十分鐘。', lights_count:5 }
+    ];
+
+    const ART_MAP = {
+      '事業': 'assets/card_career',
+      '財務': 'assets/card_wealth',
+      '感情': 'assets/card_love',
+      '家庭': 'assets/card_family',
+      '身體': 'assets/card_body',
+      'POSTMAN': 'assets/card_postman',
+      'GLIMMER': 'assets/card_glimmer'
+    };
+
+    const AudioFX = (() => {
+      let ctx = null, enabled = true;
+      function ensure() {
+        try {
+          if (!enabled) return null;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!ctx) ctx = new AC();
+          if (ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        } catch (e) { return null; }
+      }
+      function tone(freq, dur, type, vol) {
+        const c = ensure(); if (!c) return;
+        try {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = type || 'sine';
+          o.frequency.setValueAtTime(freq, c.currentTime);
+          g.gain.setValueAtTime(vol || 0.08, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+          o.connect(g); g.connect(c.destination);
+          o.start(); o.stop(c.currentTime + dur);
+        } catch (e) {}
+      }
+      return {
+        click: () => tone(520, 0.07, 'sine', 0.05),
+        good: () => { tone(528, 0.22, 'sine', 0.08); setTimeout(() => tone(660, 0.26, 'sine', 0.07), 90); },
+        gold: () => { tone(528, 0.25, 'triangle', 0.08); setTimeout(() => tone(660, 0.25, 'triangle', 0.08), 80); setTimeout(() => tone(792, 0.4, 'sine', 0.09), 170); },
+        bad: () => tone(196, 0.26, 'sawtooth', 0.05),
+        bowl: () => { tone(256, 1.3, 'sine', 0.09); tone(512, 0.9, 'sine', 0.04); },
+        toggle: () => { enabled = !enabled; return enabled; }
+      };
+    })();
+
+    // 輕量金箔粒子特效畫布
+    const ParticleFX = (() => {
+      const canvas = document.getElementById('fx-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [], raf = null;
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      window.addEventListener('resize', resize); resize();
+      function burst(x, y, color = '#f5c36c', count = 24) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.2 + Math.random() * 3.2;
+          particles.push({
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.2,
+            r: 1.5 + Math.random() * 2.6, life: 1, decay: 0.018 + Math.random() * 0.018, color
+          });
+        }
+        if (!raf) loop();
+      }
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles = particles.filter(p => p.life > 0);
+        particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.life -= p.decay;
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        raf = particles.length ? requestAnimationFrame(loop) : null;
+      }
+      return {
+        gold: () => burst(window.innerWidth * 0.5, window.innerHeight * 0.35, '#f5c36c', 32),
+        candle: (x, y) => burst(x || window.innerWidth * 0.5, y || window.innerHeight * 0.5, '#fde68a', 20),
+        blue: () => burst(window.innerWidth * 0.5, window.innerHeight * 0.4, '#38bdf8', 22)
+      };
+    })();
+
+    let DATA_ORIGINS = null;
+    let DATA_EVENTS = null;
+    let selectedMode = 10;
+    let pendingProfile = null;
+    let state = null;
+    let breathInterval = null;
+    let cachedLightNotes = SAMPLE_BOARD.map(x => ({ note: x.light_note, by: x.nickname }));
+
+    function clamp(v) { return Math.max(0, Math.min(100, Math.round(v))); }
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.remove('hidden');
+      clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function getBarColor(v) { return v >= 65 ? '#34d399' : v <= 38 ? '#f87171' : '#f5c36c'; }
+
+    function readLS(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    }
+    function writeLS(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function updateUnclaimedBanner() {
+      const n = readLS(LS_KEY_UNCLAIMED, 0);
+      const bar = document.getElementById('unclaimed-bar');
+      if (n > 0) {
+        document.getElementById('unclaimed-count').textContent = `${n} 封`;
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    // 48+ 組合式隨機投胎（不可自選、不可重抽）
+    function generateRandomLife() {
+      const r = DATA_ORIGINS.regions[Math.floor(Math.random() * DATA_ORIGINS.regions.length)];
+      const f = DATA_ORIGINS.families[Math.floor(Math.random() * DATA_ORIGINS.families.length)];
+      const jitter = () => Math.floor(Math.random() * 7) - 3; // ±3 業力波動
+      const init = {};
+      ['yang','yin','c','career','wealth','love','family','body'].forEach(k => {
+        init[k] = clamp((r.baseInit[k] || 50) + (f.delta[k] || 0) + jitter());
+      });
+      return {
+        id: `${r.id}-${f.id}`,
+        flag: r.flag,
+        country: r.country,
+        shortName: r.country.split('・')[0],
+        culture: r.culture,
+        difficulty: r.difficulty,
+        flavor: r.flavor,
+        familyLabel: f.label,
+        rootStatus: f.rootStatus,
+        karmaHook: f.karmaHook,
+        init
+      };
+    }
+
+    function startBirthRitual() {
+      if (!DATA_ORIGINS || !DATA_EVENTS) { showToast('題庫載入中，請稍候一秒'); return; }
+      AudioFX.bowl();
+      const modal = document.getElementById('modal-birth');
+      document.getElementById('birth-rolling').classList.remove('hidden');
+      document.getElementById('birth-revealed').classList.add('hidden');
+      modal.classList.remove('hidden');
+
+      const spinFlag = document.getElementById('birth-spin-flag');
+      let ticks = 0;
+      const flags = DATA_ORIGINS.regions.map(x => x.flag);
+      const iv = setInterval(() => {
+        spinFlag.textContent = flags[Math.floor(Math.random() * flags.length)];
+        ticks++;
+        if (ticks >= 10) {
+          clearInterval(iv);
+          pendingProfile = generateRandomLife();
+          renderBirthReveal(pendingProfile);
+          AudioFX.gold();
+          ParticleFX.gold();
+        }
+      }, 85);
+    }
+
+    function renderBirthReveal(p) {
+      document.getElementById('birth-rolling').classList.add('hidden');
+      document.getElementById('birth-revealed').classList.remove('hidden');
+      document.getElementById('br-flag').textContent = p.flag;
+      document.getElementById('br-country').textContent = p.country;
+      document.getElementById('br-diff').textContent = p.difficulty;
+      document.getElementById('br-family').textContent = `原生家庭：${p.familyLabel}`;
+      document.getElementById('br-culture').textContent = `宗教與民情：${p.culture}`;
+      document.getElementById('br-flavor').textContent = `${p.flavor} ${p.karmaHook}`;
+      document.getElementById('br-root').textContent = `🌳 能量之樹（根・三貴人）：${p.rootStatus}`;
+
+      const ini = p.init;
+      document.getElementById('br-energy-row').innerHTML = `
+        <span class="pill" style="flex:1;text-align:center;color:var(--yang);">☀️ 陽 ${ini.yang}</span>
+        <span class="pill" style="flex:1;text-align:center;color:var(--yin);">🌊 陰 ${ini.yin}</span>
+        <span class="pill" style="flex:1;text-align:center;color:var(--c);">🔮 C圈 ${ini.c}</span>
+      `;
+      const fRows = [['事業', ini.career], ['財務', ini.wealth], ['感情', ini.love], ['家庭', ini.family], ['身體', ini.body]];
+      document.getElementById('br-bars').innerHTML = fRows.map(([lb, val]) => `
+        <div class="reinc-bar-item">
+          <span class="reinc-bar-label">${lb}</span>
+          <div class="reinc-bar-track"><div class="reinc-bar-fill" style="width:${val}%;background:${getBarColor(val)};"></div></div>
+          <span class="reinc-bar-val" style="color:${getBarColor(val)};">${val}</span>
+        </div>
+      `).join('');
+    }
+
+    function buildDeck(totalStages, prof) {
+      const ini = prof.init;
+      const fortuneRank = [
+        ['事業', ini.career], ['財務', ini.wealth], ['感情', ini.love], ['家庭', ini.family], ['身體', ini.body]
+      ].sort((a, b) => a[1] - b[1]).map(x => x[0]);
+
+      const byF = {};
+      fortuneRank.forEach(f => { byF[f] = shuffleArray(DATA_EVENTS.events.filter(e => e.fortune === f)); });
+
+      // 預留 1~2 格給無常黑天鵝
+      const bsCount = totalStages <= 10 ? 1 : 2;
+      const needRegular = totalStages - bsCount;
+      const quota = totalStages <= 10 ? [3, 3, 2, 1, 1] : [5, 4, 4, 3, 3];
+      const picked = [];
+      fortuneRank.forEach((f, idx) => {
+        const take = Math.min(quota[idx], byF[f].length);
+        for (let k = 0; k < take && picked.length < needRegular; k++) picked.push(byF[f].shift());
+      });
+      if (picked.length < needRegular) {
+        const rest = shuffleArray(Object.values(byF).flat());
+        while (picked.length < needRegular && rest.length) picked.push(rest.shift());
+      }
+
+      const deck = shuffleArray(picked);
+      const swans = shuffleArray(DATA_EVENTS.blackSwans).slice(0, bsCount);
+      if (swans[0]) deck.splice(Math.min(3, deck.length), 0, swans[0]);
+      if (swans[1]) deck.splice(Math.min(12, deck.length), 0, swans[1]);
+      return deck.slice(0, totalStages);
+    }
+
+    function initGame(totalStages, prof) {
+      const ini = prof.init;
+      state = {
+        profile: prof,
+        total: totalStages,
+        deck: buildDeck(totalStages, prof),
+        idx: 0,
+        yang: ini.yang, yin: ini.yin, c: ini.c,
+        minC: ini.c,
+        f: { career: ini.career, wealth: ini.wealth, love: ini.love, family: ini.family, body: ini.body },
+        breatheLeft: 3,
+        superBookLeft: 2,
+        streak: 0,
+        badStreak: 0,
+        badCount: { rel: 0, body: 0, money: 0 },
+        debuffs: { coldWar: false, burnout: false, leak: false },
+        everDebuffed: false,
+        pendingSeed: null,        // 上一關誤種、可於 24h 超級觀心書止血的壞種子
+        postmanQueue: [],         // 已入業力帳本、等待郵差回馬槍的運勢清單
+        postmanInjected: false,
+        fragments: [],            // 遺落的靈魂碎片
+        glimmersSeen: [],         // 收集到的金色微光
+        trapsHit: [],             // 踩中的隱形陷阱（蠟燭人生等）
+        selfLine: '',
+        shareHall: true,
+        counts: { A: 0, B: 0, C: 0, D: 0 },
+        pauseStep: 0, pauseGainC: 0, pauseGainYin: 0,
+        answered: false,
+        reportText: ''
+      };
+      closeModal('modal-birth');
+      document.body.classList.add('is-playing');
+      toggleStatusDrawer(false);
+      setFeedbackVisible(false);
+      document.getElementById('view-intro').classList.add('hidden');
+      document.getElementById('view-summary').classList.add('hidden');
+      document.getElementById('view-pause').classList.add('hidden');
+      document.getElementById('view-game').classList.remove('hidden');
+      document.getElementById('btn-restart-top').classList.remove('hidden');
+      updateDashboard();
+      renderStage();
+      window.scrollTo({ top: 0 });
+    }
+
+    function renderSvgRadar(containerId, labels, values, strokeColor, fillColor) {
+      const size = 200, cx = 100, cy = 100, r = 68, n = labels.length;
+      const pt = (i, ratio) => {
+        const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+        return [cx + Math.cos(a) * r * ratio, cy + Math.sin(a) * r * ratio];
+      };
+      let rings = '';
+      [0.25, 0.5, 0.75, 1].forEach(lv => {
+        const pts = labels.map((_, i) => pt(i, lv).join(',')).join(' ');
+        rings += `<polygon points="${pts}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>`;
+      });
+      let axes = '', texts = '';
+      labels.forEach((lb, i) => {
+        const [x2, y2] = pt(i, 1);
+        axes += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>`;
+        const [lx, ly] = pt(i, 1.24);
+        texts += `<text x="${lx}" y="${ly}" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="middle">${lb}</text>`;
+      });
+      const dataPts = values.map((v, i) => pt(i, Math.max(0.08, v / 100)).join(',')).join(' ');
+      document.getElementById(containerId).innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${rings}${axes}<polygon points="${dataPts}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2.2"/>${texts}</svg>`;
+    }
+
+    function updateDashboard() {
+      document.getElementById('val-yang').textContent = state.yang;
+      document.getElementById('bar-yang').style.width = state.yang + '%';
+      document.getElementById('val-yin').textContent = state.yin;
+      document.getElementById('bar-yin').style.width = state.yin + '%';
+      document.getElementById('val-c').textContent = state.c;
+      document.getElementById('bar-c').style.width = state.c + '%';
+
+      const btnBreathe = document.getElementById('btn-breathe');
+      btnBreathe.textContent = `🫁 停步深呼吸救援（剩 ${state.breatheLeft} 次｜C圈 +10）`;
+      btnBreathe.disabled = state.breatheLeft <= 0 || state.answered;
+
+      const f = state.f;
+      const avg = Math.round((f.career + f.wealth + f.love + f.family + f.body) / 5);
+      document.getElementById('val-avg').textContent = '平均 ' + avg;
+      renderSvgRadar('live-radar', ['事業', '財務', '感情', '家庭', '身體'], [f.career, f.wealth, f.love, f.family, f.body], '#f5c36c', 'rgba(245,195,108,0.25)');
+
+      const pills = [['事', f.career], ['財', f.wealth], ['情', f.love], ['家', f.family], ['體', f.body]];
+      document.getElementById('fortune-pills').innerHTML = pills.map(([k, v]) => {
+        const cls = v >= 65 ? 'pos' : v <= 35 ? 'neg' : '';
+        return `<span class="pill ${cls}">${k} ${v}</span>`;
+      }).join('');
+
+      document.getElementById('drawer-root-info').textContent = `🌳 根基：${state.profile.rootStatus}`;
+      document.getElementById('drawer-fragments').innerHTML = state.fragments.length
+        ? state.fragments.map(fr => `<span class="pill neg">💔 遺落碎片：${fr}</span>`).join('')
+        : '<span class="pill pos">✨ 靈魂碎片完整</span>';
+
+      const resBadge = document.getElementById('resonance-badge');
+      if (state.streak >= 2) {
+        resBadge.textContent = `⚡ 高頻共振 ×${state.streak}`;
+        resBadge.classList.remove('hidden');
+      } else resBadge.classList.add('hidden');
+
+      const activeDebuffs = [];
+      if (state.debuffs.coldWar) activeDebuffs.push('❄️ 隱性怪罪冷戰債');
+      if (state.debuffs.burnout) activeDebuffs.push('🔥 忙碌上癮耗竭債');
+      if (state.debuffs.leak) activeDebuffs.push('💸 匱乏捷徑漏電債');
+      const banner = document.getElementById('debuff-banner');
+      if (activeDebuffs.length) {
+        banner.innerHTML = '<strong>⚠️ 壞種子生利息反撲中：</strong>' + activeDebuffs.join(' ｜ ');
+        banner.classList.remove('hidden');
+      } else banner.classList.add('hidden');
+
+      // 手機 HUD 同步
+      const p = state.profile;
+      document.getElementById('hud-id').textContent = `${p.flag} ${p.shortName}`;
+      document.getElementById('hud-stage').textContent = `${state.idx + 1}/${state.total}`;
+      document.getElementById('hud-yang').textContent = state.yang;
+      document.getElementById('hud-yin').textContent = state.yin;
+      document.getElementById('hud-c').textContent = state.c;
+      document.getElementById('hud-c-wrap').style.color = state.c >= 70 ? '#fde68a' : 'var(--c)';
+      document.getElementById('hud-breathe-left').textContent = state.breatheLeft;
+      document.getElementById('btn-hud-breathe').disabled = state.breatheLeft <= 0 || state.answered;
+      document.getElementById('hud-debuff-dot').classList.toggle('hidden', activeDebuffs.length === 0 && state.fragments.length === 0);
+      document.getElementById('drawer-profile-title').textContent = `${p.flag} ${p.country}・${p.familyLabel}`;
+      document.getElementById('drawer-debuff-summary').textContent = activeDebuffs.length ? activeDebuffs.join('・') : '目前無壞種子債務 ✨';
+    }
+
+    function setStageArt(key) {
+      const base = ART_MAP[key] || ART_MAP['身體'];
+      const img = document.getElementById('stage-art');
+      img.onerror = function() { this.onerror = null; this.src = base + '.svg'; };
+      img.src = base + '.jpg';
+    }
+
+    function renderStage() {
+      state.answered = false;
+      const ev = state.deck[state.idx];
+      document.getElementById('stage-progress').textContent = `第 ${state.idx + 1} / ${state.total} 關`;
+
+      const fPill = document.getElementById('stage-fortune');
+      const cardEl = document.getElementById('stage-card');
+      cardEl.classList.remove('shake-fx', 'crimson-fx', 'gold-fx');
+
+      if (ev.isPostman) {
+        fPill.className = 'pill neg';
+        fPill.textContent = `📮 郵差回馬槍・${ev.fortune}運`;
+        setStageArt('POSTMAN');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('shake-fx', 'crimson-fx');
+      } else if (ev.isBlackSwan) {
+        fPill.className = 'pill purple';
+        fPill.textContent = `🦢 無常黑天鵝・${ev.fortune}運`;
+        setStageArt('GLIMMER');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('shake-fx');
+      } else {
+        fPill.className = 'pill';
+        fPill.textContent = `${ev.fortune}運`;
+        setStageArt(ev.fortune);
+      }
+
+      document.getElementById('event-title').textContent = ev.title;
+      document.getElementById('event-desc').textContent = ev.postmanPrefix ? `${ev.postmanPrefix} ${ev.desc}` : ev.desc;
+      setFeedbackVisible(false);
+
+      // 24h 超級觀心書止血按鈕
+      const sbBtn = document.getElementById('btn-super-book');
+      if (state.pendingSeed && state.superBookLeft > 0) {
+        document.getElementById('super-book-left').textContent = `剩 ${state.superBookLeft} 次`;
+        sbBtn.classList.remove('hidden');
+      } else {
+        sbBtn.classList.add('hidden');
+      }
+
+      const cLocked = state.c < 35;
+      const dUnlocked = state.c >= 70;
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      const indexed = ev.options.map((opt, origIdx) => ({ opt, origIdx }));
+      const unlocked = shuffleArray(indexed.filter(({ opt }) => !((opt.code === 'C' && cLocked) || (opt.code === 'D' && !dUnlocked))));
+      const locked = indexed.filter(({ opt }) => (opt.code === 'C' && cLocked) || (opt.code === 'D' && !dUnlocked));
+      const ordered = [...unlocked, ...locked];
+
+      ordered.forEach(({ opt, origIdx }, idx) => {
+        const isD = opt.code === 'D';
+        const isLocked = (opt.code === 'C' && cLocked) || (isD && !dUnlocked);
+        const lockText = isLocked ? (isD ? '🔒 C圈≥70 解鎖' : '🔒 C<35（點🫁深呼吸解鎖）') : '';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.dataset.origIdx = origIdx;
+        btn.disabled = isLocked;
+        btn.innerHTML = `
+          <span class="opt-num">${idx + 1}</span>
+          <div class="opt-body">
+            <div class="opt-meta">${lockText ? `<span class="muted" style="font-size:10.5px;">${lockText}</span>` : ''}</div>
+            <div class="opt-text">${opt.text}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => onOptionClick(origIdx));
+        container.appendChild(btn);
+      });
+      updateDashboard();
+    }
+
+    function onOptionClick(origIdx) {
+      if (state.answered) return;
+      const ev = state.deck[state.idx];
+      // 若上一關壞種子未在 24h 超級觀心書止血，正式入業力帳本 → 排程郵差回馬槍
+      if (state.pendingSeed) {
+        state.postmanQueue.push(state.pendingSeed);
+        state.pendingSeed = null;
+        document.getElementById('btn-super-book').classList.add('hidden');
+      }
+
+      if (ev.subQuestion && ev.subQuestion.choices && ev.subQuestion.choices.length) {
+        AudioFX.click();
+        openMotiveModal(ev, origIdx);
+      } else {
+        finalizeChoice(origIdx, null);
+      }
+    }
+
+    function openMotiveModal(ev, origIdx) {
+      document.getElementById('motive-prompt').textContent = ev.subQuestion.prompt;
+      const box = document.getElementById('motive-choices');
+      box.innerHTML = '';
+      shuffleArray(ev.subQuestion.choices).forEach((ch, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.innerHTML = `<span class="opt-num">${idx + 1}</span><div class="opt-body"><div class="opt-text">${ch.text}</div></div>`;
+        btn.addEventListener('click', () => {
+          closeModal('modal-motive');
+          finalizeChoice(origIdx, ch);
+        });
+        box.appendChild(btn);
+      });
+      document.getElementById('modal-motive').classList.remove('hidden');
+    }
+
+    function clearOneDebuff() {
+      if (state.debuffs.coldWar) { state.debuffs.coldWar = false; return '隱性怪罪冷戰債'; }
+      if (state.debuffs.burnout) { state.debuffs.burnout = false; return '忙碌上癮耗竭債'; }
+      if (state.debuffs.leak) { state.debuffs.leak = false; return '匱乏捷徑漏電債'; }
+      return null;
+    }
+
+    function finalizeChoice(optIdx, motiveChoice) {
+      state.answered = true;
+      const ev = state.deck[state.idx];
+      const opt = ev.options[optIdx];
+      state.counts[opt.code]++;
+      if (opt.trapTag) state.trapsHit.push(opt.trapTag);
+
+      const cardEl = document.getElementById('stage-card');
+      if (opt.code === 'D') { AudioFX.gold(); ParticleFX.gold(); cardEl.classList.add('gold-fx'); }
+      else if (opt.code === 'C') { AudioFX.good(); ParticleFX.blue(); }
+      else { AudioFX.bad(); cardEl.classList.add('shake-fx'); }
+
+      document.querySelectorAll('#options-container button').forEach(b => {
+        b.disabled = true;
+        const idx = Number(b.dataset.origIdx);
+        const o = ev.options[idx];
+        const tagCls = o.code === 'A' ? 'tag-a' : o.code === 'B' ? 'tag-b' : o.code === 'C' ? 'tag-c' : 'tag-d';
+        const trapHtml = o.trapTag ? `<span class="opt-tag tag-trap">${o.trapTag}</span>` : '';
+        const metaEl = b.querySelector('.opt-meta');
+        if (metaEl) metaEl.innerHTML = `<span class="opt-tag ${tagCls}">${o.code}・${o.stage}${idx === optIdx ? '（你的選擇）' : ''}</span>${trapHtml}`;
+        if (idx === optIdx) {
+          b.style.borderColor = o.code === 'D' ? 'rgba(245,195,108,0.9)' : o.code === 'C' ? 'rgba(56,189,248,0.85)' : 'rgba(248,113,113,0.8)';
+          b.style.opacity = '1';
+        }
+      });
+
+      const d = { ...opt.d };
+      let notes = [];
+
+      // 冰山下起心動念加成/反轉
+      const motiveEl = document.getElementById('fb-motive-note');
+      if (motiveChoice) {
+        d.yang += (motiveChoice.bonus.yang || 0);
+        d.yin += (motiveChoice.bonus.yin || 0);
+        d.c += (motiveChoice.bonus.c || 0);
+        motiveEl.textContent = `🧊 起心動念判定【${motiveChoice.motive}】：${motiveChoice.note}`;
+        motiveEl.classList.remove('hidden');
+      } else {
+        motiveEl.classList.add('hidden');
+      }
+
+      // 靈魂碎片遺落（無常黑天鵝 A/B）
+      if (opt.dropFragment && !state.fragments.includes(opt.dropFragment)) {
+        state.fragments.push(opt.dropFragment);
+        notes.push(`💔 遺落靈魂碎片「${opt.dropFragment}」（可於觀心暫停點寬恕懺悔回收）`);
+      }
+
+      // 債務利息反撲
+      if (state.debuffs.burnout) { d.yin -= 2; d.body -= 2; notes.push('🔥 耗竭債反撲（陰-2・體-2）'); }
+      if (state.debuffs.coldWar && (ev.fortune === '感情' || ev.fortune === '家庭')) {
+        if (d.love < 0) d.love -= 3; if (d.family < 0) d.family -= 3;
+        notes.push('❄️ 冷戰債反撲（情/家額外-3）');
+      }
+      if (state.debuffs.leak && (ev.fortune === '財務' || ev.fortune === '事業')) {
+        if (d.wealth < 0) d.wealth -= 3; if (d.career < 0) d.career -= 3;
+        notes.push('💸 漏電債反撲（財/事額外-3）');
+      }
+
+      if (opt.code === 'A' || opt.code === 'B') {
+        state.streak = 0;
+        state.badStreak++;
+        if (!ev.isPostman) {
+          state.pendingSeed = { fortune: ev.fortune, fromStage: state.idx + 1, title: ev.title };
+        }
+        if (ev.fortune === '感情' || ev.fortune === '家庭') {
+          state.badCount.rel++;
+          if (state.badCount.rel >= 2 && !state.debuffs.coldWar) {
+            state.debuffs.coldWar = true; state.everDebuffed = true; notes.push('⚠️ 觸發「隱性怪罪冷戰債」');
+          }
+        } else if (ev.fortune === '身體') {
+          state.badCount.body++;
+          if (state.badCount.body >= 2 && !state.debuffs.burnout) {
+            state.debuffs.burnout = true; state.everDebuffed = true; notes.push('⚠️ 觸發「忙碌上癮耗竭債」');
+          }
+        } else {
+          state.badCount.money++;
+          if (state.badCount.money >= 2 && !state.debuffs.leak) {
+            state.debuffs.leak = true; state.everDebuffed = true; notes.push('⚠️ 觸發「匱乏捷徑漏電債」');
+          }
+        }
+      } else {
+        state.badStreak = 0;
+        state.streak++;
+        if (state.streak >= 2) {
+          d.c += 2;
+          notes.push(`⚡ 高頻共振 ×${state.streak}（C圈+2）`);
+          if (state.streak === 2) {
+            const cleared = clearOneDebuff();
+            if (cleared) notes.push(`✨ 自動解除「${cleared}」`);
+          }
+        }
+      }
+
+      // 若業力帳本有未簽收的信，於 2 關後注入一次「郵差回馬槍」
+      if (!state.postmanInjected && state.postmanQueue.length > 0 && state.idx + 2 < state.total) {
+        const seed = state.postmanQueue.shift();
+        const pm = DATA_EVENTS.postmanReturns.find(x => x.fortune === seed.fortune) || DATA_EVENTS.postmanReturns[0];
+        if (pm) {
+          state.deck[state.idx + 2] = {
+            ...pm,
+            postmanPrefix: `【📮 郵差二訪：你在第 ${seed.fromStage} 關未簽收的課題，換了一張臉再次寄回】`
+          };
+          state.postmanInjected = true;
+        }
+      }
+
+      state.yang = clamp(state.yang + d.yang);
+      state.yin = clamp(state.yin + d.yin);
+      state.c = clamp(state.c + d.c);
+      state.minC = Math.min(state.minC, state.c);
+      state.f.career = clamp(state.f.career + d.career);
+      state.f.wealth = clamp(state.f.wealth + d.wealth);
+      state.f.love = clamp(state.f.love + d.love);
+      state.f.family = clamp(state.f.family + d.family);
+      state.f.body = clamp(state.f.body + d.body);
+
+      updateDashboard();
+
+      document.getElementById('fb-stage').textContent = `${opt.code}・${opt.stage}`;
+      const trapPill = document.getElementById('fb-trap');
+      if (opt.trapTag) { trapPill.textContent = `心法關鍵：${opt.trapTag}`; trapPill.classList.remove('hidden'); }
+      else trapPill.classList.add('hidden');
+      document.getElementById('fb-emo').textContent = opt.emo;
+      document.getElementById('fb-text').textContent = opt.insight + (notes.length ? ' ｜ ' + notes.join('・') : '');
+
+      const deltaItems = [
+        ['陽', d.yang], ['陰', d.yin], ['C圈', d.c],
+        ['事', d.career], ['財', d.wealth], ['情', d.love], ['家', d.family], ['體', d.body]
+      ].filter(([, v]) => v !== 0);
+      document.getElementById('fb-deltas').innerHTML = deltaItems.map(([k, v]) =>
+        `<span class="pill ${v > 0 ? 'pos' : 'neg'}">${k} ${v > 0 ? '+' + v : v}</span>`
+      ).join('');
+
+      const nextIdx = state.idx + 1;
+      const isPause = (nextIdx === 5) || (state.total === 20 && (nextIdx === 10 || nextIdx === 15));
+      document.getElementById('btn-next').textContent =
+        nextIdx >= state.total ? '查看終局《16 種能量紋理復盤卡》→' :
+        isPause ? '進入「痛的參解六步驟」觀心暫停點 →' : '進入下一關 →';
+      setFeedbackVisible(true);
+    }
+
+    function openSuperBookModal() {
+      if (!state.pendingSeed || state.superBookLeft <= 0) return;
+      AudioFX.click();
+      document.getElementById('sb-desc').textContent =
+        `你在第 ${state.pendingSeed.fromStage} 關《${state.pendingSeed.title}》種下了一顆慣性種子。趁尚未滿 24 小時，用超級觀心書（承認＋懺悔＋微行動）及時止血：`;
+      const choices = [
+        { text: '真誠承認剛才掉進了舊習性，不批判自己，今天先練「停三秒再回應」', ok: true },
+        { text: '對自己與對方說一聲對不起，把期待收回來，先修自己的心', ok: true }
+      ];
+      const box = document.getElementById('sb-choices');
+      box.innerHTML = '';
+      choices.forEach((ch, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'opt-btn';
+        b.innerHTML = `<span class="opt-num">${i + 1}</span><div class="opt-body"><div class="opt-text">${ch.text}</div></div>`;
+        b.addEventListener('click', () => {
+          state.superBookLeft--;
+          state.pendingSeed = null;
+          state.c = clamp(state.c + 5);
+          state.yin = clamp(state.yin + 4);
+          closeModal('modal-super-book');
+          document.getElementById('btn-super-book').classList.add('hidden');
+          AudioFX.gold(); ParticleFX.gold();
+          showToast('📜 超級觀心書止血成功！C圈 +5・陰 +4，攔截郵差反撲');
+          updateDashboard();
+        });
+        box.appendChild(b);
+      });
+      document.getElementById('modal-super-book').classList.remove('hidden');
+    }
+
+    function proceedNext() {
+      AudioFX.click();
+      setFeedbackVisible(false);
+      const nextIdx = state.idx + 1;
+
+      // 金色微光時刻觸發（第 3、7 關或深度模式 12、17 關）
+      const glimmerSpots = state.total <= 10 ? [3, 7] : [3, 7, 12, 17];
+      if (glimmerSpots.includes(nextIdx) && state.glimmersSeen.length < 2 && (state.streak >= 2 || state.badStreak >= 2)) {
+        const g = DATA_EVENTS.glimmers[Math.floor(Math.random() * DATA_EVENTS.glimmers.length)];
+        state.glimmersSeen.push(g);
+        state.yin = clamp(state.yin + g.yin);
+        state.c = clamp(state.c + g.c);
+        document.getElementById('glimmer-title').textContent = g.title;
+        document.getElementById('glimmer-text').textContent = g.text;
+        document.getElementById('modal-glimmer').classList.remove('hidden');
+        AudioFX.gold(); ParticleFX.gold();
+        return;
+      }
+      advanceToNextStep();
+    }
+
+    function advanceToNextStep() {
+      const nextIdx = state.idx + 1;
+      if (nextIdx >= state.total) { showSummary(); return; }
+      const isPause = (nextIdx === 5) || (state.total === 20 && (nextIdx === 10 || nextIdx === 15));
+      if (isPause) startPauseRitual();
+      else { state.idx = nextIdx; renderStage(); window.scrollTo({ top: 0 }); }
+    }
+
+    function openBreatheModal() {
+      if (state.breatheLeft <= 0 || state.answered) return;
+      AudioFX.bowl();
+      const ln = cachedLightNotes[Math.floor(Math.random() * cachedLightNotes.length)];
+      document.getElementById('breath-light-note').innerHTML =
+        `🕯️ <strong>來自前人的傳光留語：</strong>「${ln.note}」<span class="muted"> —— ${ln.by}</span>`;
+      const modal = document.getElementById('modal-breathe');
+      const timerEl = document.getElementById('breath-timer');
+      const guideEl = document.getElementById('breath-guide');
+      const doneBtn = document.getElementById('btn-breath-done');
+      doneBtn.classList.add('hidden');
+      modal.classList.remove('hidden');
+      let sec = 3;
+      timerEl.textContent = sec;
+      guideEl.textContent = '慢慢吸氣，看見情緒只是 B 圈的烏雲…';
+      clearInterval(breathInterval);
+      breathInterval = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          timerEl.textContent = sec;
+          guideEl.textContent = sec === 2 ? '輕輕吐氣，讓肩膀與喉嚨一起鬆開…' : '回到 C 圈天空視角，準備重新選擇…';
+        } else {
+          clearInterval(breathInterval);
+          timerEl.textContent = '✓';
+          guideEl.textContent = '呼吸已定錨，C 圈能量回升！';
+          doneBtn.classList.remove('hidden');
+        }
+      }, 1000);
+    }
+
+    function finishBreathe() {
+      AudioFX.good(); ParticleFX.blue();
+      state.breatheLeft--;
+      state.c = clamp(state.c + 10);
+      closeModal('modal-breathe');
+      renderStage();
+    }
+
+    function startPauseRitual() {
+      AudioFX.bowl();
+      document.body.classList.remove('is-playing');
+      toggleStatusDrawer(false);
+      setFeedbackVisible(false);
+      state.pauseStep = 0; state.pauseGainC = 0; state.pauseGainYin = 0;
+      document.getElementById('view-game').classList.add('hidden');
+      document.getElementById('view-pause').classList.remove('hidden');
+      document.getElementById('pause-done-box').classList.add('hidden');
+      renderPauseStep();
+      window.scrollTo({ top: 0 });
+    }
+
+    function renderPauseStep() {
+      const names = ['1.認痛', '2.停住', '3.找源', '4.析種', '5.轉頻', '6.立行'];
+      document.getElementById('pause-steps-bar').innerHTML = names.map((nm, i) => {
+        const cls = i < state.pauseStep ? 'done' : i === state.pauseStep ? 'active' : '';
+        return `<span class="step-dot ${cls}">${nm}</span>`;
+      }).join('');
+
+      const box = document.getElementById('pause-step-content');
+      if (state.pauseStep >= DATA_EVENTS.pauseSteps.length) {
+        box.innerHTML = '';
+        const gainC = Math.min(15, Math.max(8, state.pauseGainC));
+        const gainYin = Math.min(12, Math.max(6, state.pauseGainYin));
+        state.c = clamp(state.c + gainC);
+        state.yin = clamp(state.yin + gainYin);
+        const cleared = clearOneDebuff();
+        const recovered = state.fragments.length ? state.fragments.shift() : null;
+        let msg = `✨ 六步觀心完成！C 圈 +${gainC}、陰能量 +${gainYin}`;
+        if (cleared) msg += `，清除「${cleared}」`;
+        if (recovered) msg += `，透過寬恕／懺悔回收靈魂碎片「${recovered}」`;
+        document.getElementById('pause-done-msg').textContent = msg + '。';
+        document.getElementById('pause-done-box').classList.remove('hidden');
+        AudioFX.gold(); ParticleFX.gold();
+        return;
+      }
+
+      const step = DATA_EVENTS.pauseSteps[state.pauseStep];
+      let extraInput = '';
+      if (step.allowSelfLine) {
+        extraInput = `
+          <div style="margin:10px 0 8px;padding:10px;border-radius:12px;background:rgba(15,23,42,0.7);border:1px solid rgba(245,195,108,0.35);">
+            <div style="font-size:12px;font-weight:700;color:#fde68a;">✍️ 寫一行給此刻自己的話（選填，限 40 字）</div>
+            <input id="pause-self-line" class="input-field" maxlength="40" placeholder="例如：不再用委屈換和平，今晚先好好睡覺" value="${state.selfLine || ''}" />
+            <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11.5px;color:#cbd5e1;">
+              <input id="pause-share-hall" type="checkbox" ${state.shareHall ? 'checked' : ''} />
+              匿名投放至「觀心共鳴館」點亮其他學員
+            </label>
+          </div>
+        `;
+      }
+      box.innerHTML = `<h3 style="color:#fde68a;margin-bottom:5px;">${step.tag}</h3><p style="font-size:14px;margin:0 0 10px;">${step.q}</p>${extraInput}`;
+      shuffleArray(step.choices).forEach((ch, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'opt-btn';
+        btn.innerHTML = `<span class="opt-num">${idx + 1}</span><div class="opt-body"><div class="opt-text">${ch.text}</div></div>`;
+        btn.addEventListener('click', () => {
+          if (step.allowSelfLine) {
+            const inp = document.getElementById('pause-self-line');
+            const chk = document.getElementById('pause-share-hall');
+            if (inp) state.selfLine = inp.value.trim().slice(0, 40);
+            if (chk) state.shareHall = chk.checked;
+          }
+          AudioFX.click();
+          state.pauseGainC += ch.c;
+          state.pauseGainYin += ch.yin;
+          state.pauseStep++;
+          renderPauseStep();
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function pickTexture(f, avg) {
+      const list = DATA_EVENTS.textures;
+      const diff = state.yang - state.yin;
+      let idx = 0;
+      if (state.c >= 75) {
+        idx = Math.abs(diff) <= 12 ? 0 : diff > 12 ? 1 : (f.body >= 65 ? 2 : 3);
+      } else if (state.c >= 58) {
+        idx = avg >= 62 ? 4 : diff > 10 ? 5 : diff < -10 ? 6 : 7;
+      } else if (state.c >= 42) {
+        idx = state.counts.B >= state.counts.A ? (f.family <= 42 ? 8 : 9) : (f.wealth <= 42 ? 10 : 11);
+      } else {
+        idx = state.counts.A >= state.counts.B ? (f.body <= 40 ? 12 : 13) : (f.love <= 40 ? 14 : 15);
+      }
+      return list[idx % list.length];
+    }
+
+    function showSummary() {
+      AudioFX.gold(); ParticleFX.gold();
+      document.body.classList.remove('is-playing');
+      toggleStatusDrawer(false);
+      setFeedbackVisible(false);
+      document.getElementById('view-game').classList.add('hidden');
+      document.getElementById('view-pause').classList.add('hidden');
+      document.getElementById('view-summary').classList.remove('hidden');
+
+      const f = state.f;
+      const avg = Math.round((f.career + f.wealth + f.love + f.family + f.body) / 5);
+      const balanceScore = Math.max(0, 100 - Math.abs(state.yang - state.yin));
+      const scoreTotal = Math.round((avg * 0.50 + state.c * 0.30 + balanceScore * 0.20) * 10) / 10;
+      const tex = pickTexture(f, avg);
+
+      // 成就徽章
+      const badges = [];
+      if (!state.everDebuffed) badges.push('🏅 零債通關者');
+      if (state.minC < 35 && state.c >= 70) badges.push('🌪️ 暴風眼定錨者');
+      if (state.glimmersSeen.length > 0) badges.push('✨ 微光收藏者');
+
+      // 8 秒金色微光跑馬燈
+      const mq = document.getElementById('glimmer-marquee');
+      if (state.glimmersSeen.length) {
+        document.getElementById('glimmer-marquee-track').textContent =
+          '✨ 本局微光回放：' + state.glimmersSeen.map(g => `【${g.title}】${g.text}`).join('　｜　');
+        mq.classList.remove('hidden');
+      } else mq.classList.add('hidden');
+
+      document.getElementById('end-score-pill').textContent = `綜合覺察總分 ${scoreTotal}`;
+      document.getElementById('end-texture-title').textContent = `${tex.name}（${tex.badge}）`;
+      document.getElementById('end-origin-line').textContent =
+        `此世出身：${state.profile.flag} ${state.profile.country}・${state.profile.familyLabel}（${state.profile.difficulty}）`;
+      document.getElementById('end-texture-desc').textContent = tex.desc;
+      document.getElementById('end-badges-row').innerHTML = badges.length
+        ? badges.map(b => `<span class="pill gold">${b}</span>`).join('')
+        : '<span class="pill">🌱 實修累積中</span>';
+
+      if (state.selfLine) {
+        document.getElementById('end-self-line-text').textContent = state.selfLine;
+        document.getElementById('end-self-line-box').classList.remove('hidden');
+      } else document.getElementById('end-self-line-box').classList.add('hidden');
+
+      // 依踩中陷阱客製觀心書提問
+      const topTrap = state.trapsHit.length ? state.trapsHit[0] : '';
+      document.getElementById('end-guanshin-q').textContent = topTrap
+        ? `你本局照見了「${topTrap}」慣性：${tex.guanshinQ}`
+        : tex.guanshinQ;
+      document.getElementById('end-rx').textContent = tex.microRx;
+
+      const totalAct = Math.max(1, state.counts.A + state.counts.B + state.counts.C + state.counts.D);
+      const ratioGood = (state.counts.C + state.counts.D) / totalAct;
+      const axes = {
+        quality: clamp(state.c * 0.6 + ratioGood * 40),
+        cherish: clamp((f.family + f.love) * 0.45 + state.counts.D * 6),
+        accumulate: clamp(state.yin * 0.55 + avg * 0.45),
+        grounding: clamp(state.yang * 0.5 + (f.career + f.wealth) * 0.25),
+        vitality: clamp(f.body * 0.75 + state.yin * 0.25)
+      };
+      renderSvgRadar('end-fortune-radar', ['事業', '財務', '感情', '家庭', '身體'], [f.career, f.wealth, f.love, f.family, f.body], '#38bdf8', 'rgba(56,189,248,0.26)');
+      renderSvgRadar('end-axis-radar', ['品質', '珍惜', '累積', '落地', '體運'], [axes.quality, axes.cherish, axes.accumulate, axes.grounding, axes.vitality], '#f5c36c', 'rgba(245,195,108,0.26)');
+
+      document.getElementById('end-stats-grid').innerHTML = `
+        <div class="stat-box"><div class="muted">不受／逃避</div><div style="font-size:19px;font-weight:800;color:#fca5a5;">${state.counts.A}</div></div>
+        <div class="stat-box"><div class="muted">忍受／壓抑</div><div style="font-size:19px;font-weight:800;color:#fdba74;">${state.counts.B}</div></div>
+        <div class="stat-box"><div class="muted">接受／穿越</div><div style="font-size:19px;font-weight:800;color:#7dd3fc;">${state.counts.C}</div></div>
+        <div class="stat-box"><div class="muted">享受／轉頻</div><div style="font-size:19px;font-weight:800;color:#fde68a;">${state.counts.D}</div></div>
+      `;
+      const uniqTraps = [...new Set(state.trapsHit)];
+      document.getElementById('end-traps-row').innerHTML = uniqTraps.length
+        ? uniqTraps.map(t => `<span class="pill purple">照見盲點：${t}</span>`).join('')
+        : '<span class="pill pos">✨ 本局未被隱形陷阱勾住</span>';
+
+      state.finalSummary = { scoreTotal, avg, balanceScore, texture: tex, badges };
+      state.reportText = `【五運心理能量遊戲 v0.4｜能量學學員版復盤卡】\n出身：${state.profile.flag} ${state.profile.country}・${state.profile.familyLabel}\n能量紋理：${tex.name}｜綜合總分：${scoreTotal}\nC圈：${state.c}｜陽：${state.yang}｜陰：${state.yin}｜陰陽平衡：${balanceScore}\n五運：事${f.career} / 財${f.wealth} / 情${f.love} / 家${f.family} / 體${f.body}\n${state.selfLine ? '留給自己的話：' + state.selfLine + '\n' : ''}今晚觀心書：${tex.guanshinQ}\n明天微親證：${tex.microRx}`;
+
+      // 儲存前世紀錄與輪迴圖鑑
+      saveRunToLocal(scoreTotal, tex, uniqTraps);
+
+      // 若填寫了 selfLine 且同意分享至共鳴館，先寫入本機共鳴館
+      if (state.selfLine && state.shareHall) {
+        const lh = readLS(LS_KEY_LOCAL_HALL, []);
+        lh.unshift({ entry_id: 'LH-' + Date.now(), texture_name: tex.name, self_line: state.selfLine, lights_count: 1 });
+        writeLS(LS_KEY_LOCAL_HALL, lh.slice(0, 30));
+      }
+
+      // 高分留名門檻：>= 75 或 C 圈 >= 70
+      const hof = document.getElementById('hof-prompt');
+      if (scoreTotal >= 75 || state.c >= 70) hof.classList.remove('hidden');
+      else hof.classList.add('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function saveRunToLocal(scoreTotal, tex, uniqTraps) {
+      const hist = readLS(LS_KEY_HISTORY, []);
+      hist.unshift({
+        date: new Date().toLocaleDateString('zh-TW'),
+        mode: `${state.total}關`,
+        origin: `${state.profile.flag} ${state.profile.country}`,
+        texture: tex.name,
+        score: scoreTotal
+      });
+      writeLS(LS_KEY_HISTORY, hist.slice(0, 10));
+
+      const codex = readLS(LS_KEY_CODEX, { lives: 0, regions: [], traps: [] });
+      codex.lives = (codex.lives || 0) + 1;
+      if (!codex.regions.includes(state.profile.country)) codex.regions.push(state.profile.country);
+      uniqTraps.forEach(t => { if (!codex.traps.includes(t)) codex.traps.push(t); });
+      writeLS(LS_KEY_CODEX, codex);
+    }
+
+    async function submitHallOfFame() {
+      const nick = (document.getElementById('hof-nick').value.trim() || '匿名旅人').slice(0, 12);
+      const note = document.getElementById('hof-note').value.trim().slice(0, 25);
+      const s = state.finalSummary;
+      const rec = {
+        record_id: 'L-' + Date.now(),
+        mode: `${state.total}關`,
+        nickname: nick,
+        score_total: s.scoreTotal,
+        c_circle: state.c,
+        yang: state.yang,
+        yin: state.yin,
+        fortune_avg: s.avg,
+        balance_score: s.balanceScore,
+        texture_name: s.texture.name,
+        badge: s.badges[0] || '',
+        light_note: note,
+        self_line: state.selfLine || '',
+        share_hall: state.shareHall,
+        lights_count: 1
+      };
+
+      const lb = readLS(LS_KEY_LOCAL_BOARD, []);
+      lb.unshift(rec);
+      writeLS(LS_KEY_LOCAL_BOARD, lb.slice(0, 30));
+      if (note) cachedLightNotes.unshift({ note, by: nick });
+
+      if (GAS_API_URL) {
+        try {
+          await fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'submit_score', ...rec })
+          });
+        } catch {}
+      }
+      document.getElementById('hof-prompt').classList.add('hidden');
+      AudioFX.gold(); ParticleFX.gold();
+      showToast('🕯️ 已登錄觀心殿堂，感謝傳光！');
+    }
+
+    async function openLeaderboard(mode = '10關') {
+      AudioFX.click();
+      document.getElementById('tab-b10').classList.toggle('active', mode === '10關');
+      document.getElementById('tab-b20').classList.toggle('active', mode === '20關');
+      document.getElementById('modal-board').classList.remove('hidden');
+      document.getElementById('board-status-note').textContent = GAS_API_URL
+        ? '🌐 已連線至全班雲端排行榜'
+        : '📱 目前為本機＋範例預覽模式（填入 GAS 網址後自動啟用全班即時連線）';
+
+      let rows = [...readLS(LS_KEY_LOCAL_BOARD, []), ...SAMPLE_BOARD].filter(r => r.mode === mode);
+      if (GAS_API_URL) {
+        try {
+          const res = await fetch(`${GAS_API_URL}?action=leaderboard&mode=${encodeURIComponent(mode)}`);
+          const js = await res.json();
+          if (js && Array.isArray(js.records) && js.records.length) rows = js.records;
+        } catch {}
+      }
+      rows.sort((a, b) => b.score_total - a.score_total);
+      const box = document.getElementById('board-list');
+      box.innerHTML = rows.slice(0, 15).map((r, i) => `
+        <div class="hall-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="color:#fff;font-size:13.5px;">#${i + 1} ${r.nickname}</strong>
+            <span class="pill gold">${r.score_total} 分</span>
+          </div>
+          <div class="muted" style="font-size:11.5px;margin-top:2px;">${r.texture_name}${r.badge ? '・' + r.badge : ''}｜C圈 ${r.c_circle}</div>
+          ${r.light_note ? `<div style="font-size:12px;color:#fef3c7;margin-top:5px;">🕯️「${r.light_note}」</div>` : ''}
+        </div>
+      `).join('') || '<p class="muted">目前尚無上榜紀錄，成為第一位進駐觀心殿堂的學員吧！</p>';
+    }
+
+    async function openHall() {
+      AudioFX.click();
+      document.getElementById('modal-hall').classList.remove('hidden');
+      let items = [...readLS(LS_KEY_LOCAL_HALL, []), ...SAMPLE_HALL];
+      if (GAS_API_URL) {
+        try {
+          const res = await fetch(`${GAS_API_URL}?action=hall`);
+          const js = await res.json();
+          if (js && Array.isArray(js.entries) && js.entries.length) items = js.entries;
+          if (js && js.random_light_note) cachedLightNotes.unshift({ note: js.random_light_note, by: '同修學員' });
+        } catch {}
+      }
+      const litIds = readLS(LS_KEY_LIT, []);
+      const box = document.getElementById('hall-list');
+      box.innerHTML = items.slice(0, 20).map(it => {
+        const isLit = litIds.includes(it.entry_id);
+        return `
+          <div class="hall-item">
+            <div style="font-size:13px;color:#f8fafc;margin-bottom:6px;">「${it.self_line}」</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span class="pill purple">${it.texture_name}</span>
+              <button type="button" class="btn-candle ${isLit ? 'lit' : ''}" data-eid="${it.entry_id}" ${isLit ? 'disabled' : ''}>
+                🕯️ ${isLit ? '已點光' : '點一盞光'} (${it.lights_count || 0})
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.querySelectorAll('.btn-candle:not(:disabled)').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const eid = btn.dataset.eid;
+          const lit = readLS(LS_KEY_LIT, []);
+          if (lit.includes(eid)) return;
+          lit.push(eid); writeLS(LS_KEY_LIT, lit);
+          const cur = Number((btn.textContent.match(/\d+/) || [0])[0]) + 1;
+          btn.textContent = `🕯️ 已點光 (${cur})`;
+          btn.classList.add('lit'); btn.disabled = true;
+          AudioFX.gold(); ParticleFX.candle(e.clientX, e.clientY);
+          if (GAS_API_URL) {
+            try {
+              await fetch(GAS_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'add_light', target: 'hall', entry_id: eid })
+              });
+            } catch {}
+          }
+        });
+      });
+    }
+
+    function openCodex() {
+      AudioFX.click();
+      const codex = readLS(LS_KEY_CODEX, { lives: 0, regions: [], traps: [] });
+      const hist = readLS(LS_KEY_HISTORY, []);
+      document.getElementById('codex-summary').innerHTML = `
+        <div class="stat-box"><div class="muted">已歷世數</div><div style="font-size:18px;font-weight:800;color:#fde68a;">${codex.lives || 0} 世</div></div>
+        <div class="stat-box"><div class="muted">足跡國度</div><div style="font-size:18px;font-weight:800;color:#7dd3fc;">${(codex.regions || []).length} / 12</div></div>
+      `;
+      document.getElementById('codex-traps').innerHTML = (codex.traps || []).length
+        ? codex.traps.map(t => `<span class="pill purple">✓ ${t}</span>`).join('')
+        : '<span class="muted">尚未照見隱形盲點，完成一世試煉即可點亮圖鑑。</span>';
+      document.getElementById('codex-history').innerHTML = hist.length
+        ? hist.map(h => `
+            <div class="hall-item" style="padding:8px 10px;">
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;">
+                <strong>${h.origin}</strong><span class="pill gold">${h.score} 分</span>
+              </div>
+              <div class="muted" style="font-size:11px;margin-top:2px;">${h.date}・${h.mode}・${h.texture}</div>
+            </div>
+          `).join('')
+        : '<p class="muted">尚無前世紀錄。</p>';
+      document.getElementById('modal-codex').classList.remove('hidden');
+    }
+
+    function toggleStatusDrawer(open) {
+      const d = document.getElementById('status-drawer'), bg = document.getElementById('drawer-backdrop');
+      if (!d || !bg) return;
+      d.classList.toggle('drawer-open', open);
+      bg.classList.toggle('open', open);
+      document.body.classList.toggle('no-scroll', open);
+    }
+    function setFeedbackVisible(show) {
+      const fb = document.getElementById('feedback-box'), bg = document.getElementById('fb-backdrop');
+      fb.classList.toggle('hidden', !show);
+      if (bg) bg.classList.toggle('open', show && window.innerWidth < 820);
+    }
+
+    let fontStep = 0;
+    function cycleFont() {
+      fontStep = (fontStep + 1) % 3;
+      document.documentElement.classList.remove('fs-lg', 'fs-xl');
+      const labels = ['Aa 標準', 'Aa 放大', 'Aa 特大'];
+      if (fontStep === 1) document.documentElement.classList.add('fs-lg');
+      if (fontStep === 2) document.documentElement.classList.add('fs-xl');
+      document.getElementById('btn-font').textContent = labels[fontStep];
+      const df = document.getElementById('btn-drawer-font');
+      if (df) df.textContent = labels[fontStep];
+      AudioFX.click();
+    }
+
+    function resetToIntro(isAbandon = false) {
+      AudioFX.click();
+      if (isAbandon && state && state.idx < state.total) {
+        const n = readLS(LS_KEY_UNCLAIMED, 0) + 1;
+        writeLS(LS_KEY_UNCLAIMED, n);
+        showToast('✉️ 此世未竟，新增 1 封未簽收的郵差信');
+      }
+      document.body.classList.remove('is-playing');
+      toggleStatusDrawer(false);
+      setFeedbackVisible(false);
+      document.getElementById('view-game').classList.add('hidden');
+      document.getElementById('view-pause').classList.add('hidden');
+      document.getElementById('view-summary').classList.add('hidden');
+      document.getElementById('view-intro').classList.remove('hidden');
+      document.getElementById('btn-restart-top').classList.add('hidden');
+      updateUnclaimedBanner();
+      window.scrollTo({ top: 0 });
+    }
+
+    function copyReport() {
+      const txt = state ? state.reportText : '';
+      const done = () => showToast('✅ 已複製復盤卡文字');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+      } else fallbackCopy(txt, done);
+    }
+    function fallbackCopy(t, cb) {
+      const ta = document.createElement('textarea'); ta.value = t;
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta); cb();
+    }
+
+    async function boot() {
+      try {
+        const [orRes, evRes] = await Promise.all([
+          fetch('data/origins.json'),
+          fetch('data/events.json')
+        ]);
+        DATA_ORIGINS = await orRes.json();
+        DATA_EVENTS = await evRes.json();
+      } catch (e) {
+        showToast('⚠️ 題庫載入失敗，請確認網路並重新整理');
+      }
+      updateUnclaimedBanner();
+
+      document.getElementById('mode-10').addEventListener('click', () => {
+        selectedMode = 10;
+        document.getElementById('mode-10').classList.add('active');
+        document.getElementById('mode-20').classList.remove('active');
+        AudioFX.click();
+      });
+      document.getElementById('mode-20').addEventListener('click', () => {
+        selectedMode = 20;
+        document.getElementById('mode-20').classList.add('active');
+        document.getElementById('mode-10').classList.remove('active');
+        AudioFX.click();
+      });
+
+      document.getElementById('btn-descend').addEventListener('click', startBirthRitual);
+      document.getElementById('btn-accept-life').addEventListener('click', () => initGame(selectedMode, pendingProfile));
+      document.getElementById('btn-next').addEventListener('click', proceedNext);
+      document.getElementById('btn-glimmer-ok').addEventListener('click', () => { closeModal('modal-glimmer'); advanceToNextStep(); });
+      document.getElementById('btn-breathe').addEventListener('click', openBreatheModal);
+      document.getElementById('btn-hud-breathe').addEventListener('click', openBreatheModal);
+      document.getElementById('btn-breath-done').addEventListener('click', finishBreathe);
+      document.getElementById('btn-super-book').addEventListener('click', openSuperBookModal);
+      document.getElementById('btn-sb-cancel').addEventListener('click', () => closeModal('modal-super-book'));
+
+      document.getElementById('btn-pause-continue').addEventListener('click', () => {
+        AudioFX.click();
+        document.body.classList.add('is-playing');
+        document.getElementById('view-pause').classList.add('hidden');
+        document.getElementById('view-game').classList.remove('hidden');
+        state.idx++; renderStage(); window.scrollTo({ top: 0 });
+      });
+
+      document.getElementById('btn-copy-report').addEventListener('click', copyReport);
+      document.getElementById('btn-play-again').addEventListener('click', () => resetToIntro(false));
+      document.getElementById('btn-restart-top').addEventListener('click', () => resetToIntro(true));
+      document.getElementById('btn-drawer-restart').addEventListener('click', () => resetToIntro(true));
+      document.getElementById('btn-font').addEventListener('click', cycleFont);
+      document.getElementById('btn-drawer-font').addEventListener('click', cycleFont);
+      document.getElementById('btn-sound').addEventListener('click', (e) => {
+        const on = AudioFX.toggle();
+        e.currentTarget.textContent = on ? '🔊 音效' : '🔇 靜音';
+      });
+
+      document.getElementById('btn-hud-status').addEventListener('click', () => { AudioFX.click(); toggleStatusDrawer(true); });
+      document.getElementById('debuff-banner').addEventListener('click', () => { if (window.innerWidth < 820) toggleStatusDrawer(true); });
+      ['btn-drawer-close', 'btn-drawer-back', 'drawer-backdrop'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => toggleStatusDrawer(false));
+      });
+
+      document.getElementById('btn-open-board').addEventListener('click', () => openLeaderboard('10關'));
+      document.getElementById('tab-b10').addEventListener('click', () => openLeaderboard('10關'));
+      document.getElementById('tab-b20').addEventListener('click', () => openLeaderboard('20關'));
+      document.getElementById('btn-open-hall').addEventListener('click', openHall);
+      document.getElementById('btn-sum-hall').addEventListener('click', openHall);
+      document.getElementById('btn-open-codex').addEventListener('click', openCodex);
+      document.getElementById('btn-hof-submit').addEventListener('click', submitHallOfFame);
+      document.getElementById('btn-hof-skip').addEventListener('click', () => document.getElementById('hof-prompt').classList.add('hidden'));
+    }
+
+    if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  </script>
+</body>
+</html>

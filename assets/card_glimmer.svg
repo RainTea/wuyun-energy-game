@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360">
+  <defs>
+    <linearGradient id="gli-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="58%" stop-color="#131c33"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <radialGradient id="gli-lantern-aura" cx="50%" cy="56%" r="42%">
+      <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.55"/>
+      <stop offset="28%" stop-color="#fde68a" stop-opacity="0.24"/>
+      <stop offset="62%" stop-color="#f5c36c" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#0b1120" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gli-petal-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff4cc"/>
+      <stop offset="55%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#d49334"/>
+    </linearGradient>
+    <linearGradient id="gli-wave-ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d2f4f" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#0b1120" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="gli-fade-bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1120" stop-opacity="0"/>
+      <stop offset="48%" stop-color="#0b1120" stop-opacity="0.76"/>
+      <stop offset="100%" stop-color="#0b1120" stop-opacity="1"/>
+    </linearGradient>
+    <filter id="gli-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="gli-mist" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="11"/>
+    </filter>
+  </defs>
+
+  <!-- Stormy Deep Indigo Backdrop -->
+  <rect width="960" height="360" fill="url(#gli-sky)"/>
+
+  <!-- Sweeping Ink Storm Clouds (Outer Edges) -->
+  <ellipse cx="140" cy="68" rx="220" ry="52" fill="#0d1629" opacity="0.82" filter="url(#gli-mist)"/>
+  <ellipse cx="820" cy="64" rx="230" ry="56" fill="#0d1629" opacity="0.82" filter="url(#gli-mist)"/>
+  <!-- Subtle Diagonal Rain / Wind Streaks on Outer Edges -->
+  <g stroke="#4f6994" stroke-width="0.8" opacity="0.22">
+    <line x1="88" y1="40" x2="54" y2="132"/>
+    <line x1="142" y1="28" x2="108" y2="120"/>
+    <line x1="204" y1="54" x2="174" y2="136"/>
+    <line x1="766" y1="44" x2="736" y2="128"/>
+    <line x1="832" y1="30" x2="798" y2="124"/>
+    <line x1="896" y1="58" x2="862" y2="146"/>
+  </g>
+
+  <!-- Warm Golden Peace Aura Center -->
+  <ellipse cx="480" cy="196" rx="340" ry="145" fill="url(#gli-lantern-aura)">
+    <animate attributeName="opacity" values="0.78;1;0.78" dur="5s" repeatCount="indefinite"/>
+  </ellipse>
+
+  <!-- Expanding Golden Rings Calming the Storm -->
+  <g fill="none" stroke="#f5c36c">
+    <circle cx="480" cy="186" r="66" stroke-width="1.2" opacity="0.48"/>
+    <circle cx="480" cy="186" r="118" stroke-width="0.95" opacity="0.28"/>
+    <circle cx="480" cy="186" r="176" stroke-width="0.75" opacity="0.14"/>
+    <animate attributeName="opacity" values="0.65;1;0.65" dur="5.6s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- Turbulent Ink-Blue Waves on Left & Right, Flattening Toward Center -->
+  <!-- Far Wave Layer -->
+  <path d="M0,188 C68,142 132,148 188,186 C236,216 286,210 342,212 L618,212 C674,210 724,216 772,186 C828,148 892,142 960,188 L960,360 L0,360 Z" fill="#13213a" opacity="0.88"/>
+  <!-- Mid Wave Layer with Curling Ink Crests on Sides -->
+  <path d="M0,218 C58,176 116,164 176,198 C218,222 276,220 340,220 L620,220 C684,220 742,222 784,198 C844,164 902,176 960,218 L960,360 L0,360 Z" fill="url(#gli-wave-ink)"/>
+  <!-- Subtle Silver-Blue Foam Highlights on Outer Crests -->
+  <path d="M44,192 C92,166 136,166 176,196" fill="none" stroke="#7c98c4" stroke-width="1.3" stroke-linecap="round" opacity="0.38"/>
+  <path d="M916,192 C868,166 824,166 784,196" fill="none" stroke="#7c98c4" stroke-width="1.3" stroke-linecap="round" opacity="0.38"/>
+
+  <!-- Calm Water Ripples Around the Lotus Lantern -->
+  <g fill="none" stroke="#fde68a">
+    <ellipse cx="480" cy="224" rx="74" ry="12" stroke-width="1.3" opacity="0.72"/>
+    <ellipse cx="480" cy="226" rx="136" ry="20" stroke-width="1" opacity="0.42"/>
+    <ellipse cx="480" cy="228" rx="208" ry="28" stroke-width="0.8" opacity="0.22"/>
+  </g>
+
+  <!-- Floating Warm-Gold Lotus Lantern (Center) -->
+  <g transform="translate(480,218)">
+    <!-- Dark Lotus Base Pad -->
+    <ellipse cx="0" cy="6" rx="44" ry="9" fill="#101b30" stroke="#f5c36c" stroke-width="0.9" stroke-opacity="0.5"/>
+    <!-- Outer Petals -->
+    <path d="M0,4 C-28,2 -46,-10 -38,-22 C-22,-16 -10,-6 0,4 Z" fill="url(#gli-petal-gold)" opacity="0.84"/>
+    <path d="M0,4 C28,2 46,-10 38,-22 C22,-16 10,-6 0,4 Z" fill="url(#gli-petal-gold)" opacity="0.84"/>
+    <!-- Mid Petals -->
+    <path d="M0,4 C-22,-4 -30,-22 -18,-34 C-8,-22 -3,-8 0,4 Z" fill="url(#gli-petal-gold)" opacity="0.94"/>
+    <path d="M0,4 C22,-4 30,-22 18,-34 C8,-22 3,-8 0,4 Z" fill="url(#gli-petal-gold)" opacity="0.94"/>
+    <!-- Center Petal & Calm Flame -->
+    <path d="M0,4 C-12,-10 -12,-28 0,-36 C12,-28 12,-10 0,4 Z" fill="#fff4cc" opacity="0.9" filter="url(#gli-glow)"/>
+    <path d="M0,-12 C-6,-22 -4,-38 0,-46 C4,-38 6,-22 0,-12 Z" fill="#fff9e6" filter="url(#gli-glow)">
+      <animate attributeName="opacity" values="0.84;1;0.84" dur="3.4s" repeatCount="indefinite"/>
+    </path>
+  </g>
+
+  <!-- Floating Warm Gold Motes Rising From the Lantern -->
+  <g fill="#fde68a" filter="url(#gli-glow)">
+    <circle cx="446" cy="148" r="1.4" opacity="0.68"/>
+    <circle cx="516" cy="142" r="1.5" opacity="0.72"/>
+    <circle cx="474" cy="112" r="1.2" opacity="0.58"/>
+    <circle cx="534" cy="176" r="1.1" opacity="0.52"/>
+    <circle cx="424" cy="178" r="1.1" opacity="0.52"/>
+  </g>
+
+  <!-- Bottom Seamless Fade to #0b1120 -->
+  <rect x="0" y="268" width="960" height="92" fill="url(#gli-fade-bottom)"/>
+</svg>
